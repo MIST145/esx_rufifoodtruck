@@ -97,7 +97,7 @@ RegisterNetEvent('esx_RufiFoodTruck:GiveItem', function(itemName)
     if not nearOwnedTruck(src, xPlayer, 12.0) then return end
     local now = GetGameTimer()
     if itemCooldowns[src] and itemCooldowns[src] > now then return end
-    itemCooldowns[src] = now + 800
+    itemCooldowns[src] = now + 3000
     if not xPlayer.canCarryItem or xPlayer.canCarryItem(itemName, 1) then
         xPlayer.addInventoryItem(itemName, 1)
     else
@@ -153,7 +153,7 @@ RegisterNetEvent('esx_RufiFoodTruck:NPCPay', function(requestedAmount)
     end
     for _, drink in ipairs(NPCDrink or {}) do valid[tonumber(drink.price)] = true end
     if not valid[amount] then return end
-    npcPaymentCooldowns[src] = now + 2500
+    npcPaymentCooldowns[src] = now + 45000
     if math.random(1, 2) == 1 then
         xPlayer.addMoney(amount)
         notify(src, ('You received $%s cash from an NPC customer.'):format(amount), 'success')
