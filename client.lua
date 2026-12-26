@@ -1,5 +1,6 @@
 ESX = exports['es_extended']:getSharedObject()
 local PlayerData = {}
+local stuckCheckRunning = false
 
 NPCD = nil
 NPCF = nil
@@ -1761,7 +1762,7 @@ Citizen.CreateThread(function()
 		if ok then
         OpenMainMenu()
 		else
-		TriggerEvent('esx:showNotification', 'Cooking...')
+		ESX.ShowNotification('Cooking...')
         end
 		
 		end
@@ -1805,7 +1806,7 @@ end)
   -- if ok then
     -- OpenMainMenu()
 	-- else
-	-- TriggerEvent('esx:showNotification', 'Cooking...')
+	-- ESX.ShowNotification('Cooking...')
    -- end	
 -- end)
 
@@ -1841,7 +1842,6 @@ end
 
 
 wnpc = false
-local stuckCheckRunning = false
 
 function OpenMainMenu()
 
