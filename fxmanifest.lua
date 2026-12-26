@@ -1,24 +1,35 @@
 fx_version 'cerulean'
 game 'gta5'
+lua54 'yes'
 
-description 'Esx_RufiFoodtruck by rufidufix#6767'
-files {
-	'common/carvariations.meta',
-	'common/vehicles.meta',
-	'common/*.meta'
+name 'esx_rufifoodtruck'
+description 'Rufi FoodTruck V2 - ESX Legacy, ox_lib and oxmysql'
+
+shared_scripts {
+    '@ox_lib/init.lua',
+    'config.lua'
 }
-data_file 'VEHICLE_METADATA_FILE' 'common/vehicles.meta'
-data_file 'VEHICLE_VARIATION_FILE' 'common/carvariations.meta'
 
 client_scripts {
-	 'client.lua',
-	 'config.lua'
+    'client/compat.lua',
+    'client.lua'
 }
 
 server_scripts {
-   
-	'server.lua',
-	'config.lua',
-	'@mysql-async/lib/MySQL.lua'
-	
+    '@oxmysql/lib/MySQL.lua',
+    'server.lua'
+}
+
+files {
+    'common/carvariations.meta',
+    'common/vehicles.meta'
+}
+
+data_file 'VEHICLE_METADATA_FILE' 'common/vehicles.meta'
+data_file 'VEHICLE_VARIATION_FILE' 'common/carvariations.meta'
+
+dependencies {
+    'es_extended',
+    'ox_lib',
+    'oxmysql'
 }
