@@ -53,6 +53,22 @@ local function ownsTruck(xPlayer)
     return xPlayer and ownerRow(xPlayer) ~= nil
 end
 
+local function nearOwnedTruck(src, xPlayer, distance)
+    local row = xPlayer and ownerRow(xPlayer)
+    local playerPed = GetPlayerPed(src)
+    if not row or playerPed == 0 then return false end
+    local plate = cleanPlate(row.plate)
+    local playerCoords = GetEntityCoords(playerPed)
+    for _, vehicle in ipairs(GetAllVehicles()) do
+        if DoesEntityExist(vehicle) and cleanPlate(GetVehicleNumberPlateText(vehicle)) == plate then
+            if #(playerCoords - GetEntityCoords(vehicle)) <= (distance or 10.0) then
+                return true
+            end
+        end
+    end
+    return false
+end
+
 local function nearby(a, b, distance)
     local pedA, pedB = GetPlayerPed(a), GetPlayerPed(b)
     if pedA == 0 or pedB == 0 or GetPlayerRoutingBucket(a) ~= GetPlayerRoutingBucket(b) then return false end
@@ -78,6 +94,7 @@ end
 RegisterNetEvent('esx_RufiFoodTruck:GiveItem', function(itemName)
     local src, xPlayer = source, getPlayer(source)
     if not xPlayer or type(itemName) ~= 'string' or not allowedGiveItems[itemName] then return end
+    if not nearOwnedTruck(src, xPlayer, 12.0) then return end
     local now = GetGameTimer()
     if itemCooldowns[src] and itemCooldowns[src] > now then return end
     itemCooldowns[src] = now + 800
@@ -94,7 +111,7 @@ RegisterNetEvent('esx_RufiFoodTruck:OpenBillMenu', function(targetId, requestedA
     local buyer = getPlayer(buyerId)
     local amount = validAmount(requestedAmount, 1, 50000)
     if not seller or not buyer or buyerId == src or not amount then return end
-    if not ownsTruck(seller) or not nearby(src, buyerId, 5.0) then return end
+    if not nearOwnedTruck(src, seller, 12.0) or not nearby(src, buyerId, 5.0) then return end
     invoiceByBuyer[buyerId] = { seller = src, amount = amount, expires = os.time() + 60 }
     TriggerClientEvent('Esx_RufiFoodtruck:PayBill', buyerId, amount, src)
 end)
@@ -124,7 +141,7 @@ end)
 
 RegisterNetEvent('esx_RufiFoodTruck:NPCPay', function(requestedAmount)
     local src, xPlayer = source, getPlayer(source)
-    if not xPlayer or not ownsTruck(xPlayer) then return end
+    if not xPlayer or not nearOwnedTruck(src, xPlayer, 12.0) then return end
     local now = GetGameTimer()
     if npcPaymentCooldowns[src] and npcPaymentCooldowns[src] > now then return end
     local amount = validAmount(requestedAmount, 1, 8)
