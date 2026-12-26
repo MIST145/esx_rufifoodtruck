@@ -31,5 +31,6 @@ data_file 'VEHICLE_VARIATION_FILE' 'common/carvariations.meta'
 dependencies {
     'es_extended',
     'ox_lib',
-    'oxmysql'
+    'oxmysql',
+    'esx_status'
 }
