@@ -494,35 +494,28 @@ if currando then
 				
 			    end
 				
-				Citizen.CreateThread(function()
-				if GetEntitySpeed(CurrentCustomer) <= 0.3 and stp and pedenc then
-				 Citizen.Wait(2000)
-				 else
-				 stp = false
-				 end
-				
-				if GetEntitySpeed(CurrentCustomer) <= 0.3 and pedenc then
-				 Citizen.Wait(2000)
-				 else
-				 stp = false
-				end
-				
-				if GetEntitySpeed(CurrentCustomer) <= 0.3 and pedenc then
-				 Citizen.Wait(2000)
-				 else
-				 stp = false
-				 end
-				 
-				
-				if GetEntitySpeed(CurrentCustomer) <= 0.3 and pedenc then
-				atascado = true
-				else
-				 stp = false
-				end
-				
-				
-				
-				end)
+                if not stuckCheckRunning then
+                    stuckCheckRunning = true
+                    Citizen.CreateThread(function()
+                        local customer = CurrentCustomer
+                        for check = 1, 4 do
+                            if not pedenc or CurrentCustomer ~= customer or not DoesEntityExist(customer) then
+                                break
+                            end
+                            if GetEntitySpeed(customer) <= 0.3 then
+                                if check == 4 then
+                                    atascado = true
+                                else
+                                    Citizen.Wait(2000)
+                                end
+                            else
+                                stp = false
+                                break
+                            end
+                        end
+                        stuckCheckRunning = false
+                    end)
+                end
 				
 				
 				
@@ -1848,6 +1841,7 @@ end
 
 
 wnpc = false
+local stuckCheckRunning = false
 
 function OpenMainMenu()
 
@@ -1889,7 +1883,7 @@ function OpenMainMenu()
 	  npc = true
 	  OpenProductsMenu(npc)
 	  else
-	  TriggerEvent('esx:showNotification', 'No npc!')
+	  ESX.ShowNotification('No npc!')
 	  end
 	  end
 	
@@ -1993,30 +1987,11 @@ function OpenBillMenu()
 		}, function(data, menu)
              
 			 
-			 AddTextEntry('FMMC_KEY_TIP1', 'How much $ ?')
-
-             DisplayOnscreenKeyboard(1, "FMMC_KEY_TIP1", "", '', "", "", "", 8)
-
-                  while UpdateOnscreenKeyboard() ~= 1 and UpdateOnscreenKeyboard() ~= 2 do
-
-                        Citizen.Wait(0)
-
-                    end
-
-                   if UpdateOnscreenKeyboard() ~= 2 then
-
-                       Bamount = GetOnscreenKeyboardResult()
-
-                   Citizen.Wait(500)
-
-                  
-
-                    else
-
-                  Citizen.Wait(500)
-
-
-               end
+             local billInput = lib.inputDialog('Create FoodTruck bill', {
+                 { type = 'number', label = 'Amount ($)', required = true, min = 1, max = 50000 }
+             })
+             if not billInput then return end
+             Bamount = billInput[1]
 			
 			 
 			 
