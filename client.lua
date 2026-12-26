@@ -1,21 +1,5 @@
-
-
-ESX              = nil
+ESX = exports['es_extended']:getSharedObject()
 local PlayerData = {}
-
-
-Citizen.CreateThread(function()
- 
-    
-    while ESX == nil do
-        TriggerEvent('esx:getSharedObject', function(obj) ESX = obj end)
-        Citizen.Wait(0)
-    end
- 
-end)
-
-
-
 
 NPCD = nil
 NPCF = nil
@@ -67,10 +51,10 @@ print('Foodtruck Loaded')
 	        end
 		
 			
-		local ped = GetPlayerPed(-1)
+		local ped = cache.ped
 		local pos = GetEntityCoords(ped)
 			
-		local playerVeh = GetVehiclePedIsIn(GetPlayerPed(-1), false)
+		local playerVeh = GetVehiclePedIsIn(cache.ped, false)
 		
 		 local Vpos = GetEntityCoords(vehicle)
 		      rear = GetWorldPositionOfEntityBone(vehicle, GetEntityBoneIndexByName(vehicle, "platelight"))
@@ -111,8 +95,8 @@ print('Foodtruck Loaded')
 							SetVehicleDoorOpen(vehicle, 3, false, false)
 							Citizen.Wait(1000)
 							
-							TaskStartScenarioInPlace(GetPlayerPed(-1), 'WORLD_HUMAN_AA_SMOKE', 0, false)
-							ClearPedTasks(GetPlayerPed(-1))
+							TaskStartScenarioInPlace(cache.ped, 'WORLD_HUMAN_AA_SMOKE', 0, false)
+							ClearPedTasks(cache.ped)
 							Citizen.Wait(200)
                              
 							  SetEntityHeading(ped,GetEntityHeading(vehicle))
@@ -180,7 +164,7 @@ print('Foodtruck Loaded')
 							Citizen.Wait(1000)
 							
 							AttachEntityToEntity(ped, vehicle, 19, 1.1, -3.2, 0.6, 0.0, 0.0, -90.0, false, false, false, false, 20, true)
-							pangle = GetEntityHeading(GetPlayerPed(-1)) + 90
+							pangle = GetEntityHeading(cache.ped) + 90
 	                              
 							vendiendo = true
 							
@@ -323,7 +307,7 @@ if currando then
 		    
 			while NoNPC do
             Citizen.Wait(math.random(500, 2000))
-			local player = GetPlayerPed(-1)
+			local player = cache.ped
             local location = GetEntityCoords(player)
 			-- CurrentCustomer = GetRandomPedAtCoord(location.x, location.y, location.z, NPCSearchDistance, NPCSearchDistance, NPCSearchDistance, 26)
 			CurrentCustomer = GetRandomWalkingNPC()
@@ -692,11 +676,11 @@ function Cooknpc(prop, value)
       
 	  if GetDisplayNameFromVehicleModel(GetEntityModel(vehicle)) == "TACO" and distance < 6 then
   
-        TaskStartScenarioInPlace(GetPlayerPed(-1), 'PROP_HUMAN_BBQ', 0, false)
+        TaskStartScenarioInPlace(cache.ped, 'PROP_HUMAN_BBQ', 0, false)
 		Wait(5000)
-		ClearPedTasksImmediately(GetPlayerPed(-1))
+		ClearPedTasksImmediately(cache.ped)
 		DetachEntity(ped, false, true)
-		AttachEntityToEntity(GetPlayerPed(-1), vehicle, 19, 1.1, -3.2, 0.6, 0.0, 0.0, -90.0, false, false, false, false, 20, true)
+		AttachEntityToEntity(cache.ped, vehicle, 19, 1.1, -3.2, 0.6, 0.0, 0.0, -90.0, false, false, false, false, 20, true)
 		Wait(500)
 		foodnpc = value
 		TriggerEvent('Rufi:spawnObject', prop)
@@ -712,11 +696,11 @@ function CookDnpc(prop, value)
   
       if GetDisplayNameFromVehicleModel(GetEntityModel(vehicle)) == "TACO" and distance < 6 then
 	  
-        TaskStartScenarioInPlace(GetPlayerPed(-1), 'PROP_HUMAN_BUM_BIN', 0, false)
+        TaskStartScenarioInPlace(cache.ped, 'PROP_HUMAN_BUM_BIN', 0, false)
 		Wait(3000)
-		ClearPedTasksImmediately(GetPlayerPed(-1))
+		ClearPedTasksImmediately(cache.ped)
 		DetachEntity(ped, false, true)
-		AttachEntityToEntity(GetPlayerPed(-1), vehicle, 19, 1.1, -3.2, 0.6, 0.0, 0.0, -90.0, false, false, false, false, 20, true)
+		AttachEntityToEntity(cache.ped, vehicle, 19, 1.1, -3.2, 0.6, 0.0, 0.0, -90.0, false, false, false, false, 20, true)
 		Wait(500)
 		drinknpc = value
 		TriggerEvent('Rufi:spawnObject', prop)
@@ -730,11 +714,11 @@ end
 function Cook(prop, item)
 if GetDisplayNameFromVehicleModel(GetEntityModel(vehicle)) == "TACO" and distance < 6 then
   
-        TaskStartScenarioInPlace(GetPlayerPed(-1), 'PROP_HUMAN_BBQ', 0, false)
+        TaskStartScenarioInPlace(cache.ped, 'PROP_HUMAN_BBQ', 0, false)
 		Wait(5000)
-		ClearPedTasksImmediately(GetPlayerPed(-1))
+		ClearPedTasksImmediately(cache.ped)
 		DetachEntity(ped, false, true)
-		AttachEntityToEntity(GetPlayerPed(-1), vehicle, 19, 1.1, -3.2, 0.6, 0.0, 0.0, -90.0, false, false, false, false, 20, true)
+		AttachEntityToEntity(cache.ped, vehicle, 19, 1.1, -3.2, 0.6, 0.0, 0.0, -90.0, false, false, false, false, 20, true)
 		Wait(500)
 		TriggerServerEvent('esx_RufiFoodTruck:GiveItem', item)
 		TriggerEvent('Rufi:spawnObject', prop)
@@ -748,11 +732,11 @@ function CookD(prop, item)
 
   if GetDisplayNameFromVehicleModel(GetEntityModel(vehicle)) == "TACO" and distance < 6 then
   
-        TaskStartScenarioInPlace(GetPlayerPed(-1), 'PROP_HUMAN_BUM_BIN', 0, false)
+        TaskStartScenarioInPlace(cache.ped, 'PROP_HUMAN_BUM_BIN', 0, false)
 		Wait(3000)
-		ClearPedTasksImmediately(GetPlayerPed(-1))
+		ClearPedTasksImmediately(cache.ped)
 		DetachEntity(ped, false, true)
-		AttachEntityToEntity(GetPlayerPed(-1), vehicle, 19, 1.1, -3.2, 0.6, 0.0, 0.0, -90.0, false, false, false, false, 20, true)
+		AttachEntityToEntity(cache.ped, vehicle, 19, 1.1, -3.2, 0.6, 0.0, 0.0, -90.0, false, false, false, false, 20, true)
 		Wait(500)
 		TriggerServerEvent('esx_RufiFoodTruck:GiveItem', item)
 		TriggerEvent('Rufi:spawnObject', prop)
@@ -1490,13 +1474,13 @@ Citizen.CreateThread(function()
 		
 
    tiempo6 = 1000
-   local playerVeh = GetVehiclePedIsIn(GetPlayerPed(-1), false)
+   local playerVeh = GetVehiclePedIsIn(cache.ped, false)
    
-   if (GetDistanceBetweenCoords(ParkCoords, GetEntityCoords(GetPlayerPed(-1))) < 20) and IsPedInAnyVehicle(GetPlayerPed(-1), false) and GetDisplayNameFromVehicleModel(GetEntityModel(playerVeh)) == "TACO"  or (GetDistanceBetweenCoords(ParkCoords, GetEntityCoords(GetPlayerPed(-1))) < 8) and IsPedInAnyVehicle(GetPlayerPed(-1), false) and GetDisplayNameFromVehicleModel(GetEntityModel(playerVeh)) == "TACO2" then
+   if (GetDistanceBetweenCoords(ParkCoords, GetEntityCoords(cache.ped)) < 20) and IsPedInAnyVehicle(cache.ped, false) and GetDisplayNameFromVehicleModel(GetEntityModel(playerVeh)) == "TACO"  or (GetDistanceBetweenCoords(ParkCoords, GetEntityCoords(cache.ped)) < 8) and IsPedInAnyVehicle(cache.ped, false) and GetDisplayNameFromVehicleModel(GetEntityModel(playerVeh)) == "TACO2" then
 			 tiempo6 = 0
             DrawMarker(39, ParkCoords, 0, 0, 0, 0, 0, 0, 1.0, 1.0, 1.0, 255, 0, 0, 96, 1, 1, 0, 0, 0, 0, 0)
 			
-            if (GetDistanceBetweenCoords(ParkCoords, GetEntityCoords(GetPlayerPed(-1))) < 2) then
+            if (GetDistanceBetweenCoords(ParkCoords, GetEntityCoords(cache.ped)) < 2) then
 			
 			   tiempo = 0
                 SetTextComponentFormat('STRING')
@@ -1600,7 +1584,7 @@ function ParkOrMod()
 		else
 		
 		ESX.UI.Menu.CloseAll()
-		local vehicle = GetVehiclePedIsIn(GetPlayerPed(-1), false)
+		local vehicle = GetVehiclePedIsIn(cache.ped, false)
 		
 		       ESX.Game.DeleteVehicle(vehicle)
 				
@@ -1644,7 +1628,7 @@ end
 
 function OpenExtraMenu()
 	local elements = {}
-	local vehicle = GetVehiclePedIsIn(GetPlayerPed(-1), false)
+	local vehicle = GetVehiclePedIsIn(cache.ped, false)
 	for id=0, 12 do
 		if DoesExtraExist(vehicle, id) then
 			local state = IsVehicleExtraTurnedOn(vehicle, id) 
@@ -1689,7 +1673,7 @@ end
 function OpenSkinMenu()
 	local elements = {}
 	
-	local vehicle = GetVehiclePedIsIn(GetPlayerPed(-1))
+	local vehicle = GetVehiclePedIsIn(cache.ped)
 	local liveryCount = GetVehicleLiveryCount(vehicle)
 			
 	for i = 1, liveryCount do
