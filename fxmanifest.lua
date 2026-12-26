@@ -11,8 +11,8 @@ shared_scripts {
 }
 
 client_scripts {
-    'client/compat.lua',
-    'client.lua'
+    'client/ui.lua',
+    'client/main.lua'
 }
 
 server_scripts {
