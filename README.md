@@ -30,7 +30,7 @@ Modernized FoodTruck resource for ESX-Legacy using ox_lib and oxmysql.
 
 ## Client modernization
 
-The original controller is retained as the gameplay core to protect the original NPC, camera, animation, vehicle and keyboard flows. Its 18 ESX menu calls are routed through `client/compat.lua`, which renders them with `lib.registerMenu` / `lib.showMenu` and preserves the original callback data and menu update/refresh behavior. Billing input uses `lib.inputDialog`; notifications and help UI use ox_lib. The old shared-object bootstrap was replaced with the ESX export, and repeated player-ped lookups use ox_lib's `cache.ped`.
+The original controller is retained in `client/main.lua` as the gameplay core to protect the original NPC, camera, animation, vehicle and keyboard flows. Its 18 ESX menu calls are routed through `client/ui.lua`, which renders them with `lib.registerMenu` / `lib.showMenu` and preserves the original callback data and menu update/refresh behavior. Billing input uses `lib.inputDialog`; notifications and help UI use ox_lib. The old shared-object bootstrap was replaced with the ESX export, and repeated player-ped lookups use ox_lib's `cache.ped`.
 
 The NPC stuck-detection worker is now throttled to one active worker per customer, avoiding repeated thread creation while preserving the original four-check timeout behavior.
 
