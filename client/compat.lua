@@ -58,7 +58,7 @@ end
 
 function ESX.UI.Menu.Open(_type, _namespace, name, menuData, onSelect, onCancel)
     menuSequence = menuSequence + 1
-    local id = ('rufifoodtruck_menu_%s_%s'):format(tostring(name or 'menu'):gsub('[^%w_]', ''), menuSequence)
+    local id = ('rufifoodtruck_%s_%s'):format(tostring(_namespace or 'resource'):gsub('[^%w_]', ''), tostring(name or 'menu'):gsub('[^%w_]', ''))
     local state = {
         id = id, menuData = menuData or {}, elements = {},
         select = onSelect, cancel = onCancel, programmaticClose = false
