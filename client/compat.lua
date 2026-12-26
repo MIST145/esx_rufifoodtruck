@@ -26,7 +26,7 @@ local function registerState(state, reopen)
     lib.registerMenu({
         id = state.id,
         title = stripMarkup(state.menuData.title or 'FoodTruck'),
-        position = 'bottom-right',
+        position = state.menuData.align or 'bottom-right',
         options = buildOptions(state),
         onClose = function()
             if state.programmaticClose then state.programmaticClose = false return end
