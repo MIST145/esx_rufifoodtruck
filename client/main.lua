@@ -42,6 +42,63 @@ local function getFoodtruckInteractionPoints(entity)
     return rear, front
 end
 
+local defaultFoodtruckDoors = {
+    serviceLeft = 2,
+    serviceRight = 3,
+    rear = 5
+}
+
+local function setFoodtruckDoor(entity, doorName, open)
+    local settings = foodtruckModelSettings[GetEntityModel(entity)] or {}
+    local doors = type(settings.doors) == 'table' and settings.doors or {}
+    local doorIndex = tonumber(doors[doorName]) or defaultFoodtruckDoors[doorName]
+
+    if doorIndex == nil then
+        return
+    end
+
+    if open then
+        SetVehicleDoorOpen(entity, doorIndex, false, false)
+    else
+        SetVehicleDoorShut(entity, doorIndex, false)
+    end
+end
+
+local function attachPlayerToFoodtruck(ped, entity)
+    local settings = foodtruckModelSettings[GetEntityModel(entity)] or {}
+    local attach = type(settings.attach) == 'table' and settings.attach or {}
+
+    AttachEntityToEntity(
+        ped,
+        entity,
+        tonumber(attach.bone) or 19,
+        tonumber(attach.x) or 1.1,
+        tonumber(attach.y) or -3.2,
+        tonumber(attach.z) or 0.6,
+        tonumber(attach.rotX) or 0.0,
+        tonumber(attach.rotY) or 0.0,
+        tonumber(attach.rotZ) or -90.0,
+        false,
+        false,
+        false,
+        false,
+        20,
+        true
+    )
+end
+
+local function getFoodtruckExitCoords(entity)
+    local settings = foodtruckModelSettings[GetEntityModel(entity)] or {}
+    local offset = type(settings.exitOffset) == 'table' and settings.exitOffset or {}
+
+    return GetOffsetFromEntityInWorldCoords(
+        entity,
+        tonumber(offset.x) or 0.0,
+        tonumber(offset.y) or -6.0,
+        tonumber(offset.z) or 0.0
+    )
+end
+
 NPCD = nil
 NPCF = nil
 oldped = nil
@@ -128,16 +185,16 @@ print('Foodtruck Loaded')
 		                     NoNPC = false
 	                        DeleteCamExit()
 							
-							 local coordsi = GetOffsetFromEntityInWorldCoords(vehicle, 0.0, -6.0, 0.0)
+							 local coordsi = getFoodtruckExitCoords(vehicle)
                           
 						   Citizen.Wait(200)
-						   SetVehicleDoorShut(vehicle, 5, false)
+						   setFoodtruckDoor(vehicle, 'rear', false)
 							Citizen.Wait(1000)
-							SetVehicleDoorShut(vehicle, 5, false)
-							SetVehicleDoorOpen(vehicle, 2, false, false)
+							setFoodtruckDoor(vehicle, 'rear', false)
+							setFoodtruckDoor(vehicle, 'serviceLeft', true)
 							Citizen.Wait(1000)
-							SetVehicleDoorShut(vehicle, 5, false)
-							SetVehicleDoorOpen(vehicle, 3, false, false)
+							setFoodtruckDoor(vehicle, 'rear', false)
+							setFoodtruckDoor(vehicle, 'serviceRight', true)
 							Citizen.Wait(1000)
 							
 							TaskStartScenarioInPlace(cache.ped, 'WORLD_HUMAN_AA_SMOKE', 0, false)
@@ -152,11 +209,11 @@ print('Foodtruck Loaded')
 							  vendiendo = false						
 						    FoodtruckHelpMessage(FoodTruckMenuKey) 						    
 							Citizen.Wait(1000)
-							SetVehicleDoorShut(vehicle, 5, false, false)
-							SetVehicleDoorShut(vehicle, 2, false, false)
+							setFoodtruckDoor(vehicle, 'rear', false)
+							setFoodtruckDoor(vehicle, 'serviceLeft', false)
 							Citizen.Wait(1000)
-							SetVehicleDoorShut(vehicle, 5, false)
-							SetVehicleDoorShut(vehicle, 3, false, false)
+							setFoodtruckDoor(vehicle, 'rear', false)
+							setFoodtruckDoor(vehicle, 'serviceRight', false)
 							SetVehicleDoorsLocked(vehicle, 1)
 							Citizen.Wait(1000)
 							local vehPos    = GetEntityCoords(vehicle)
@@ -178,7 +235,7 @@ print('Foodtruck Loaded')
 		                    SetVehicleOilLevel(vehicle, oilLevel)
 	                        
 	                        SetVehicleDirtLevel(vehicle, dirti)
-							SetVehicleDoorShut(vehicle, 5, false, false)
+							setFoodtruckDoor(vehicle, 'rear', false)
 							
 							
 							
@@ -201,14 +258,14 @@ print('Foodtruck Loaded')
 							local liv = GetVehicleLivery(vehicle)
 							SetVehicleFixed(vehicle, false)
 							Citizen.Wait(200)
-						    SetVehicleDoorOpen(vehicle, 2, false, false)
+						    setFoodtruckDoor(vehicle, 'serviceLeft', true)
 							Citizen.Wait(1000)
-							SetVehicleDoorOpen(vehicle, 3, false, false)
+							setFoodtruckDoor(vehicle, 'serviceRight', true)
 							
 							
 							Citizen.Wait(1000)
 							
-							AttachEntityToEntity(ped, vehicle, 19, 1.1, -3.2, 0.6, 0.0, 0.0, -90.0, false, false, false, false, 20, true)
+							attachPlayerToFoodtruck(ped, vehicle)
 							pangle = GetEntityHeading(cache.ped) + 90
 	                              
 							vendiendo = true
@@ -222,11 +279,11 @@ print('Foodtruck Loaded')
 							
 							
 							
-							SetVehicleDoorShut(vehicle, 2, false, false)
+							setFoodtruckDoor(vehicle, 'serviceLeft', false)
 							Citizen.Wait(1000)
-							SetVehicleDoorShut(vehicle, 3, false, false)
+							setFoodtruckDoor(vehicle, 'serviceRight', false)
 							Citizen.Wait(1000)
-							SetVehicleDoorOpen(vehicle, 5, false, false)
+							setFoodtruckDoor(vehicle, 'rear', true)
 							
                            
 		                    SetVehicleEngineHealth(vehicle, engHealth)
@@ -718,7 +775,7 @@ function Cooknpc(prop, value)
 		Wait(5000)
 		ClearPedTasksImmediately(cache.ped)
 		DetachEntity(ped, false, true)
-		AttachEntityToEntity(cache.ped, vehicle, 19, 1.1, -3.2, 0.6, 0.0, 0.0, -90.0, false, false, false, false, 20, true)
+		attachPlayerToFoodtruck(cache.ped, vehicle)
 		Wait(500)
 		foodnpc = value
 		TriggerEvent('Rufi:spawnObject', prop)
@@ -738,7 +795,7 @@ function CookDnpc(prop, value)
 		Wait(3000)
 		ClearPedTasksImmediately(cache.ped)
 		DetachEntity(ped, false, true)
-		AttachEntityToEntity(cache.ped, vehicle, 19, 1.1, -3.2, 0.6, 0.0, 0.0, -90.0, false, false, false, false, 20, true)
+		attachPlayerToFoodtruck(cache.ped, vehicle)
 		Wait(500)
 		drinknpc = value
 		TriggerEvent('Rufi:spawnObject', prop)
@@ -756,7 +813,7 @@ if isFoodtruckModel(vehicle) and distance < 6 then
 		Wait(5000)
 		ClearPedTasksImmediately(cache.ped)
 		DetachEntity(ped, false, true)
-		AttachEntityToEntity(cache.ped, vehicle, 19, 1.1, -3.2, 0.6, 0.0, 0.0, -90.0, false, false, false, false, 20, true)
+		attachPlayerToFoodtruck(cache.ped, vehicle)
 		Wait(500)
 		TriggerServerEvent('esx_RufiFoodTruck:GiveItem', item)
 		TriggerEvent('Rufi:spawnObject', prop)
@@ -774,7 +831,7 @@ function CookD(prop, item)
 		Wait(3000)
 		ClearPedTasksImmediately(cache.ped)
 		DetachEntity(ped, false, true)
-		AttachEntityToEntity(cache.ped, vehicle, 19, 1.1, -3.2, 0.6, 0.0, 0.0, -90.0, false, false, false, false, 20, true)
+		attachPlayerToFoodtruck(cache.ped, vehicle)
 		Wait(500)
 		TriggerServerEvent('esx_RufiFoodTruck:GiveItem', item)
 		TriggerEvent('Rufi:spawnObject', prop)
