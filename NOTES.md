@@ -26,3 +26,13 @@
 - Verify ox_lib version and menu API behavior on the target server.
 - Confirm the server's inventory item schema and existing item definitions before importing SQL.
 - No claim of 100% runtime equivalence is made without in-game regression testing.
+
+## Multi-model V2 update
+
+- Added `Config.FoodtruckModels` with the requested 12 model entries and labels.
+- Replaced the two hard-coded Taco/Taco2 client checks with a shared configured-model registry.
+- Spawn selection is generated from the config list; adding a supported model no longer requires editing the client menu.
+- Owned truck detection, cooking interactions, parking/modification access and server-side proximity validation all accept configured models.
+- The rear/front interaction points use the original `platelight` / `bonnet` bones when available and configurable local-Y fallbacks otherwise.
+- Every configured vehicle model must be supplied by a vehicle resource on the server. Third-party model assets and their handling/meta files are not copied into this resource.
+- Live server testing remains required, especially for door indices, entry offsets, interior attachment, NPC service and model-specific handling.
