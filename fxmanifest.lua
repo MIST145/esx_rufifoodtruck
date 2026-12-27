@@ -3,7 +3,7 @@ game 'gta5'
 lua54 'yes'
 
 name 'esx_rufifoodtruck'
-description 'Rufi FoodTruck V2 - ESX Legacy, ox_lib and oxmysql'
+description 'Rufi FoodTruck V2 Multi-Model - ESX Legacy, ox_lib and oxmysql'
 
 shared_scripts {
     '@ox_lib/init.lua',
