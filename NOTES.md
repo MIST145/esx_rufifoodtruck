@@ -36,3 +36,4 @@
 - The rear/front interaction points use the original `platelight` / `bonnet` bones when available and configurable local-Y fallbacks otherwise.
 - Every configured vehicle model must be supplied by a vehicle resource on the server. Third-party model assets and their handling/meta files are not copied into this resource.
 - Live server testing remains required, especially for door indices, entry offsets, interior attachment, NPC service and model-specific handling.
+- Added optional per-model overrides for service/rear door indices, player attachment bone/offset/rotation, and exit position; defaults retain the original V2 values.
