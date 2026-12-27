@@ -1,4 +1,11 @@
 local ESX = exports['es_extended']:getSharedObject()
+local supportedFoodtruckModels = {}
+
+for _, entry in ipairs(Config.FoodtruckModels or {}) do
+    if type(entry) == 'table' and type(entry.model) == 'string' and entry.model ~= '' then
+        supportedFoodtruckModels[GetHashKey(entry.model)] = true
+    end
+end
 
 local purchaseLocks, itemCooldowns, invoiceByBuyer, npcPaymentCooldowns = {}, {}, {}, {}
 
@@ -60,7 +67,7 @@ local function nearOwnedTruck(src, xPlayer, distance)
     local plate = cleanPlate(row.plate)
     local playerCoords = GetEntityCoords(playerPed)
     for _, vehicle in ipairs(GetAllVehicles()) do
-        if DoesEntityExist(vehicle) and cleanPlate(GetVehicleNumberPlateText(vehicle)) == plate then
+        if DoesEntityExist(vehicle) and supportedFoodtruckModels[GetEntityModel(vehicle)] and cleanPlate(GetVehicleNumberPlateText(vehicle)) == plate then
             if #(playerCoords - GetEntityCoords(vehicle)) <= (distance or 10.0) then
                 return true
             end
