@@ -1,6 +1,46 @@
 ESX = exports['es_extended']:getSharedObject()
 local PlayerData = {}
 local stuckCheckRunning = false
+local foodtruckModelHashes = {}
+local foodtruckModelSettings = {}
+
+for _, entry in ipairs(Config.FoodtruckModels or {}) do
+    if type(entry) == 'table' and type(entry.model) == 'string' and entry.model ~= '' then
+        local modelHash = GetHashKey(entry.model)
+        foodtruckModelHashes[modelHash] = true
+        foodtruckModelSettings[modelHash] = entry
+    end
+end
+
+local function isFoodtruckModel(entity)
+    if not entity or entity == 0 or not DoesEntityExist(entity) then
+        return false
+    end
+
+    return foodtruckModelHashes[GetEntityModel(entity)] == true
+end
+
+local function isOwnedFoodtruck(entity)
+    return isFoodtruckModel(entity)
+        and NWplate ~= nil
+        and ESX.Math.Trim(GetVehicleNumberPlateText(entity)) == tostring(NWplate)
+end
+
+local function getFoodtruckInteractionPoints(entity)
+    local settings = foodtruckModelSettings[GetEntityModel(entity)] or {}
+    local rearIndex = GetEntityBoneIndexByName(entity, settings.rearBone or 'platelight')
+    local frontIndex = GetEntityBoneIndexByName(entity, settings.frontBone or 'bonnet')
+
+    local rear = rearIndex ~= -1
+        and GetWorldPositionOfEntityBone(entity, rearIndex)
+        or GetOffsetFromEntityInWorldCoords(entity, 0.0, tonumber(settings.rearOffset) or -3.0, 0.0)
+
+    local front = frontIndex ~= -1
+        and GetWorldPositionOfEntityBone(entity, frontIndex)
+        or GetOffsetFromEntityInWorldCoords(entity, 0.0, tonumber(settings.frontOffset) or 4.0, 0.0)
+
+    return rear, front
+end
 
 NPCD = nil
 NPCF = nil
@@ -39,33 +79,37 @@ print('Foodtruck Loaded')
 	     local playerCoords = GetEntityCoords(playerPed)
 		
           
-			vehicles =  ESX.Game.GetVehiclesInArea(playerCoords, 1.0)
-			if #vehicles > 0 then
-		    for k,v in ipairs(vehicles) do
-			local posi = GetEntityCoords(playerPed)	
-		    local Vposi = GetEntityCoords(v)
-			local distancei = GetDistanceBetweenCoords(posi.x, posi.y, posi.z, Vposi.x, Vposi.y, Vposi.z, true)
-			if GetDisplayNameFromVehicleModel(GetEntityModel(v)) == "TACO" and distancei < 6 and ESX.Math.Trim(GetVehicleNumberPlateText(v)) == NWplate or GetDisplayNameFromVehicleModel(GetEntityModel(v)) == "TACO2" and distancei < 6 and ESX.Math.Trim(GetVehicleNumberPlateText(v)) == NWplate then
-			vehicle = v
+			vehicle = nil
+			vehicles = ESX.Game.GetVehiclesInArea(playerCoords, 6.0)
+			if vehicles then
+			    for _, v in ipairs(vehicles) do
+			        local Vposi = GetEntityCoords(v)
+			        local distancei = GetDistanceBetweenCoords(playerCoords.x, playerCoords.y, playerCoords.z, Vposi.x, Vposi.y, Vposi.z, true)
+			        if isOwnedFoodtruck(v) and distancei < 6.0 then
+			            vehicle = v
+			            break
+			        end
+			    end
 			end
-		    end
-	        end
-		
-			
-		local ped = cache.ped
-		local pos = GetEntityCoords(ped)
-			
-		local playerVeh = GetVehiclePedIsIn(cache.ped, false)
-		
-		 local Vpos = GetEntityCoords(vehicle)
-		      rear = GetWorldPositionOfEntityBone(vehicle, GetEntityBoneIndexByName(vehicle, "platelight"))
-			  front = GetWorldPositionOfEntityBone(vehicle, GetEntityBoneIndexByName(vehicle, "bonnet"))
-	    local distanceR = GetDistanceBetweenCoords(pos.x, pos.y, pos.z, rear, true)
-		local distanceF = GetDistanceBetweenCoords(pos.x, pos.y, pos.z, front, true)
-		 distance = GetDistanceBetweenCoords(pos.x, pos.y, pos.z, Vpos.x, Vpos.y, Vpos.z, true)
+
+			local ped = cache.ped
+			local pos = GetEntityCoords(ped)
+			local playerVeh = GetVehiclePedIsIn(cache.ped, false)
+
+			local distanceR = math.huge
+			local distanceF = math.huge
+			if vehicle and DoesEntityExist(vehicle) then
+			    local Vpos = GetEntityCoords(vehicle)
+			    local rear, front = getFoodtruckInteractionPoints(vehicle)
+			    distanceR = GetDistanceBetweenCoords(pos.x, pos.y, pos.z, rear, true)
+			    distanceF = GetDistanceBetweenCoords(pos.x, pos.y, pos.z, front, true)
+			    distance = GetDistanceBetweenCoords(pos.x, pos.y, pos.z, Vpos.x, Vpos.y, Vpos.z, true)
+			else
+			    distance = math.huge
+			end
 		
        
-            if GetDisplayNameFromVehicleModel(GetEntityModel(vehicle)) == "TACO" and distance < 6 and ESX.Math.Trim(GetVehicleNumberPlateText(vehicle)) == NWplate or GetDisplayNameFromVehicleModel(GetEntityModel(vehicle)) == "TACO2" and distance < 6 and ESX.Math.Trim(GetVehicleNumberPlateText(vehicle)) == NWplate then               
+            if isOwnedFoodtruck(vehicle) and distance < 6 then               
                
 				        if cerca and distanceR < 2 and distanceF > 6 then
 						cerca = false
@@ -668,7 +712,7 @@ drinknpc = nil
 
 function Cooknpc(prop, value)
       
-	  if GetDisplayNameFromVehicleModel(GetEntityModel(vehicle)) == "TACO" and distance < 6 then
+	  if isFoodtruckModel(vehicle) and distance < 6 then
   
         TaskStartScenarioInPlace(cache.ped, 'PROP_HUMAN_BBQ', 0, false)
 		Wait(5000)
@@ -688,7 +732,7 @@ cdone = false
 function CookDnpc(prop, value)
 
   
-      if GetDisplayNameFromVehicleModel(GetEntityModel(vehicle)) == "TACO" and distance < 6 then
+      if isFoodtruckModel(vehicle) and distance < 6 then
 	  
         TaskStartScenarioInPlace(cache.ped, 'PROP_HUMAN_BUM_BIN', 0, false)
 		Wait(3000)
@@ -706,7 +750,7 @@ end
 
 
 function Cook(prop, item)
-if GetDisplayNameFromVehicleModel(GetEntityModel(vehicle)) == "TACO" and distance < 6 then
+if isFoodtruckModel(vehicle) and distance < 6 then
   
         TaskStartScenarioInPlace(cache.ped, 'PROP_HUMAN_BBQ', 0, false)
 		Wait(5000)
@@ -724,7 +768,7 @@ end
 
 function CookD(prop, item)
 
-  if GetDisplayNameFromVehicleModel(GetEntityModel(vehicle)) == "TACO" and distance < 6 then
+  if isFoodtruckModel(vehicle) and distance < 6 then
   
         TaskStartScenarioInPlace(cache.ped, 'PROP_HUMAN_BUM_BIN', 0, false)
 		Wait(3000)
@@ -1108,6 +1152,21 @@ function OpenBuyMenu()
 		if data.current.value == 'tiene' then
 		ESX.UI.Menu.CloseAll()
 		
+		  local modelMenuElements = {}
+		  for _, entry in ipairs(Config.FoodtruckModels or {}) do
+		      if type(entry) == 'table' and type(entry.model) == 'string' and entry.model ~= '' then
+		          table.insert(modelMenuElements, {
+		              label = entry.Label or entry.label or entry.model,
+		              value = entry.model
+		          })
+		      end
+		  end
+
+		  if #modelMenuElements == 0 then
+		      ESX.ShowNotification('No FoodTruck models are configured.')
+		      return
+		  end
+
 		  ESX.UI.Menu.Open('default', GetCurrentResourceName(), '--',
 		
 		
@@ -1120,50 +1179,31 @@ function OpenBuyMenu()
 		{
 			title    = 'Which foodtruck model?',
 			align    = 'bottom-right',
-			elements = {
-					{label = 'Foodtruck 1',  value = 'f1'},
-					{label = 'Foodtruck 2', value = 'f2'}
-				}
+			elements = modelMenuElements
 		}, function(data, menu)
              
 			 
-			if data.current.value == 'f1' then
-			ESX.UI.Menu.CloseAll()
-			
-			 local playerPed = PlayerPedId()
-		                                ESX.Game.SpawnVehicle(GetHashKey('taco'), Spawnpos, SpawnHeading, function (vehicle)
-											TaskWarpPedIntoVehicle(playerPed, vehicle, -1)
-                                            SetEntityAsMissionEntity(vehicle, true, true)
-											
-											local vehicleProps = ESX.Game.GetVehicleProperties(vehicle)
-											vehicleProps.plate = NWplate
-											SetVehicleNumberPlateText(vehicle, NWplate)
-											
-											
-										end)
-			
-			
-			end
-			
-			if data.current.value == 'f2' then
-			 local playerPed = PlayerPedId()
-		                                ESX.Game.SpawnVehicle(GetHashKey('taco2'), Spawnpos, SpawnHeading, function (vehicle)
-											TaskWarpPedIntoVehicle(playerPed, vehicle, -1)
 
-											SetEntityAsMissionEntity(vehicle, true, true)
-											local vehicleProps = ESX.Game.GetVehicleProperties(vehicle)
-											vehicleProps.plate = NWplate
-											SetVehicleNumberPlateText(vehicle, NWplate)
-											
-											
-											
-										end)
-			
+			local selectedModel = data.current.value
+			if type(selectedModel) ~= 'string' or not foodtruckModelHashes[GetHashKey(selectedModel)] then
+			    ESX.ShowNotification('This FoodTruck model is not configured.')
+			    return
 			end
-			
-			 
-			 
-			
+
+			ESX.UI.Menu.CloseAll()
+			local playerPed = PlayerPedId()
+			ESX.Game.SpawnVehicle(GetHashKey(selectedModel), Spawnpos, SpawnHeading, function(spawnedVehicle)
+			    if not spawnedVehicle or spawnedVehicle == 0 or not DoesEntityExist(spawnedVehicle) then
+			        return
+			    end
+
+			    TaskWarpPedIntoVehicle(playerPed, spawnedVehicle, -1)
+			    SetEntityAsMissionEntity(spawnedVehicle, true, true)
+
+			    local vehicleProps = ESX.Game.GetVehicleProperties(spawnedVehicle)
+			    vehicleProps.plate = NWplate
+			    SetVehicleNumberPlateText(spawnedVehicle, NWplate)
+			end)
 
 		end, function(data, menu)
 			menu.close()
@@ -1470,7 +1510,7 @@ Citizen.CreateThread(function()
    tiempo6 = 1000
    local playerVeh = GetVehiclePedIsIn(cache.ped, false)
    
-   if (GetDistanceBetweenCoords(ParkCoords, GetEntityCoords(cache.ped)) < 20) and IsPedInAnyVehicle(cache.ped, false) and GetDisplayNameFromVehicleModel(GetEntityModel(playerVeh)) == "TACO"  or (GetDistanceBetweenCoords(ParkCoords, GetEntityCoords(cache.ped)) < 8) and IsPedInAnyVehicle(cache.ped, false) and GetDisplayNameFromVehicleModel(GetEntityModel(playerVeh)) == "TACO2" then
+   if IsPedInAnyVehicle(cache.ped, false) and isFoodtruckModel(playerVeh) and GetDistanceBetweenCoords(ParkCoords, GetEntityCoords(cache.ped)) < 20 then
 			 tiempo6 = 0
             DrawMarker(39, ParkCoords, 0, 0, 0, 0, 0, 0, 1.0, 1.0, 1.0, 255, 0, 0, 96, 1, 1, 0, 0, 0, 0, 0)
 			
