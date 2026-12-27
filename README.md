@@ -26,7 +26,23 @@ Modernized FoodTruck resource for ESX-Legacy using ox_lib and oxmysql.
    ensure esx_rufifoodtruck
    ```
 
-6. Confirm the Taco2 vehicle is available and the original item definitions exist in your inventory.
+6. Confirm that every model listed in `Config.FoodtruckModels` is streamed/registered by the server and that the original item definitions exist in your inventory.
+
+## Configuring FoodTruck models
+
+Add or remove entries in `Config.FoodtruckModels` in `config.lua`. Each entry uses `Label` for the spawn-menu text and `model` for the GTA vehicle spawn name. The V2 multi-model branch includes the requested Taco, Taco2, HV and standard foodtruck entries by default.
+
+```lua
+Config.FoodtruckModels = {
+    { Label = 'Foodtruck 1', model = 'taco' },
+    { Label = 'Foodtruck 2', model = 'taco2' },
+    { Label = 'Foodtruck Buns', model = 'hvbuns' }
+}
+```
+
+All configured models are used by the spawn menu, nearby owned-truck detection, cooking interactions, parking/modification marker and server-side owned-truck validation. Every model must already be available through a vehicle resource on the server; this resource does not include third-party vehicle assets.
+
+The interaction system uses the `platelight` and `bonnet` bones when present. For models with different bone names or without those bones, optional per-entry settings are supported: `rearBone`, `frontBone`, `rearOffset` and `frontOffset`. Offsets are local Y coordinates; defaults are -3.0 for the rear and 4.0 for the front. Example: `{ Label = 'Custom Truck', model = 'custom_foodtruck', rearBone = 'boot', frontBone = 'bonnet' }`.
 
 ## Client modernization
 
