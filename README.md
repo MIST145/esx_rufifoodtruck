@@ -42,7 +42,23 @@ Config.FoodtruckModels = {
 
 All configured models are used by the spawn menu, nearby owned-truck detection, cooking interactions, parking/modification marker and server-side owned-truck validation. Every model must already be available through a vehicle resource on the server; this resource does not include third-party vehicle assets.
 
-The interaction system uses the `platelight` and `bonnet` bones when present. For models with different bone names or without those bones, optional per-entry settings are supported: `rearBone`, `frontBone`, `rearOffset` and `frontOffset`. Offsets are local Y coordinates; defaults are -3.0 for the rear and 4.0 for the front. Example: `{ Label = 'Custom Truck', model = 'custom_foodtruck', rearBone = 'boot', frontBone = 'bonnet' }`.
+The interaction system uses the `platelight` and `bonnet` bones when present. For models with different bone names or without those bones, optional per-entry settings are supported: `rearBone`, `frontBone`, `rearOffset` and `frontOffset`. Offsets are local Y coordinates; defaults are -3.0 for the rear and 4.0 for the front.
+
+Door indices, player attachment position/rotation and the exit position can also be overridden per model with `doors`, `attach` and `exitOffset`. Their defaults preserve the original V2 layout: service doors 2/3, rear door 5, attachment bone 19 at (1.1, -3.2, 0.6) with a -90-degree Z rotation, and exit offset (0, -6, 0).
+
+Example override for a model with a different layout:
+
+```lua
+{
+    Label = 'Custom Truck',
+    model = 'custom_foodtruck',
+    rearBone = 'boot',
+    frontBone = 'bonnet',
+    doors = { serviceLeft = 2, serviceRight = 3, rear = 5 },
+    attach = { bone = 19, x = 1.1, y = -3.2, z = 0.6, rotZ = -90.0 },
+    exitOffset = { x = 0.0, y = -6.0, z = 0.0 }
+}
+```
 
 ## Client modernization
 
