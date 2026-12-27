@@ -47,6 +47,23 @@ BlipCoords = vector3(445.93, -1242.31, 30.5)
 Config.FoodtruckBuyPrice = 125000
 ------------------------------------
 
+---- SUPPORTED FOODTRUCK VEHICLE MODELS ----
+Config.FoodtruckModels = {
+    { Label = 'Foodtruck 1', model = 'taco' },
+    { Label = 'Foodtruck 2', model = 'taco2' },
+    { Label = 'Foodtruck Buns', model = 'hvbuns' },
+    { Label = 'Foodtruck Bean', model = 'hvbean' },
+    { Label = 'Foodtruck Burger', model = 'hvburger' },
+    { Label = 'Foodtruck Cluckin', model = 'hvcluckin' },
+    { Label = 'Foodtruck Pizza', model = 'hvpizza' },
+    { Label = 'Foodtruck Uwu', model = 'hvuwu' },
+    { Label = 'Foodtruck Wigwam', model = 'hvwigwam' },
+    { Label = 'Foodtruck', model = 'foodtruck' },
+    { Label = 'Foodtruck Mcd', model = 'taco_mcd' },
+    { Label = 'Foodtruck Kfc', model = 'taco_kfc' }
+}
+--------------------------------------------
+
 ---- CAM CONFIG ----
 MaxCamZoomDistance = 20.0
 MaxCamHeight = 15.0
