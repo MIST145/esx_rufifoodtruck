@@ -349,6 +349,111 @@ end
 
 local openCategories, openCategory, openItem, openSlots
 
+local function progressForm(current, fallbackDuration)
+    current = current or {}
+    local disable = current.disable or {}
+    local input = lib.inputDialog('Progress settings', {
+        { type = 'select', label = 'Display type', required = true, default = current.type or 'bar', options = {
+            { value = 'bar', label = 'Progress bar' }, { value = 'circle', label = 'Progress circle' }
+        } },
+        { type = 'input', label = 'Progress text', required = true, default = current.label or 'Preparing...' },
+        { type = 'number', label = 'Duration (seconds)', required = true, default = (current.duration or fallbackDuration or 5000) / 1000, min = 1, max = 60 },
+        { type = 'select', label = 'Circle position', default = current.position or 'bottom', options = {
+            { value = 'top', label = 'Top' }, { value = 'middle', label = 'Middle' }, { value = 'bottom', label = 'Bottom' }
+        } },
+        { type = 'checkbox', label = 'Can cancel', checked = current.canCancel ~= false },
+        { type = 'checkbox', label = 'Allow while dead', checked = current.useWhileDead == true },
+        { type = 'checkbox', label = 'Disable movement', checked = disable.move == true },
+        { type = 'checkbox', label = 'Disable vehicle movement', checked = disable.car == true },
+        { type = 'checkbox', label = 'Disable combat', checked = disable.combat ~= false },
+        { type = 'checkbox', label = 'Disable sprint', checked = disable.sprint == true }
+    })
+    if not input then return end
+    return {
+        type = input[1], label = input[2], duration = math.floor(input[3] * 1000),
+        position = input[4], canCancel = input[5], useWhileDead = input[6],
+        disable = { move = input[7], car = input[8], combat = input[9], sprint = input[10] }
+    }
+end
+
+local function animationForm(current)
+    current = current or {}
+    local enabled = lib.alertDialog({
+        header = 'Use a custom animation?',
+        content = 'Choose whether this preparation should play a custom animation.',
+        centered = true, cancel = true
+    })
+    if enabled ~= 'confirm' then return false end
+    local fields = lib.inputDialog('Progress animation', {
+        { type = 'input', label = 'Animation dictionary', required = true, default = current.dict },
+        { type = 'input', label = 'Animation clip', required = true, default = current.clip },
+        { type = 'number', label = 'Flag', default = current.flag or 1, min = 0, max = 63, precision = 0 }
+    })
+    if not fields then return end
+    if not DoesAnimDictExist(fields[1]) then return notify('Animation dictionary not found.', 'error') end
+    return { dict = fields[1], clip = fields[2], flag = fields[3] or 1 }
+end
+
+local function propForm(current, slot)
+    current = current or {}
+    local pos, rot = current.pos or {}, current.rot or {}
+    local input = lib.inputDialog(('Stock prop %s'):format(slot), {
+        { type = 'input', label = 'Prop model (blank removes slot)', default = current.model or '' },
+        { type = 'number', label = 'Ped bone ID', default = current.bone or 18905, min = 0, max = 65535, precision = 0 },
+        { type = 'number', label = 'Position X', default = pos.x or 0.0, min = -2, max = 2, precision = 3 },
+        { type = 'number', label = 'Position Y', default = pos.y or 0.0, min = -2, max = 2, precision = 3 },
+        { type = 'number', label = 'Position Z', default = pos.z or 0.0, min = -2, max = 2, precision = 3 },
+        { type = 'number', label = 'Rotation X', default = rot.x or 0.0, min = -360, max = 360, precision = 1 },
+        { type = 'number', label = 'Rotation Y', default = rot.y or 0.0, min = -360, max = 360, precision = 1 },
+        { type = 'number', label = 'Rotation Z', default = rot.z or 0.0, min = -360, max = 360, precision = 1 }
+    })
+    if not input then return end
+    if input[1] == '' then return false end
+    return {
+        model = input[1], bone = input[2] or 18905,
+        pos = { x = input[3] or 0.0, y = input[4] or 0.0, z = input[5] or 0.0 },
+        rot = { x = input[6] or 0.0, y = input[7] or 0.0, z = input[8] or 0.0 }
+    }
+end
+
+local function propsForm(current)
+    local result = copy(current or {})
+    for slot = 1, 2 do
+        local value = propForm(result[slot], slot)
+        if value == nil then return end
+        result[slot] = value or nil
+    end
+    return result
+end
+
+local function itemPreparationForm(item, category)
+    local input = lib.inputDialog('Item preparation mode', {
+        { type = 'select', label = 'Preparation', required = true, default = item.prepMode or 'inherit', options = {
+            { value = 'inherit', label = 'Use category settings' },
+            { value = 'custom', label = 'Custom progress, animation and props' },
+            { value = 'stock', label = 'Use category progress / animation, edit stock props' }
+        } }
+    })
+    if not input then return end
+    item.prepMode = input[1]
+    if item.prepMode == 'inherit' then
+        item.progress, item.anim, item.props = nil, nil, nil
+    elseif item.prepMode == 'custom' then
+        local progress = progressForm(item.progress, category.duration)
+        if not progress then return end
+        local anim = animationForm(item.anim)
+        if anim == nil then return end
+        local props = propsForm(item.props)
+        if not props then return end
+        item.progress, item.anim, item.props = progress, anim or nil, props
+    else
+        local props = propsForm(item.props or category.props)
+        if not props then return end
+        item.progress, item.anim, item.props = nil, nil, props
+    end
+    return true
+end
+
 local function itemForm(item)
     local input = lib.inputDialog('Item', {
         { type = 'input', label = 'Item (inventory name)', required = true, default = item.item },
@@ -404,7 +509,11 @@ local function categoryForm(category)
         if not DoesAnimDictExist(fields[1]) then return notify('Animation dictionary not found.', 'error') end
         anim = { dict = fields[1], clip = fields[2], flag = fields[3] or 1 }
     end
-    category.title, category.duration, category.scenario, category.anim = input[1], math.floor(input[2] * 1000), input[4], anim
+    local progress = progressForm(category.progress, math.floor(input[2] * 1000))
+    if not progress then return end
+    category.title, category.duration, category.scenario, category.anim = input[1], progress.duration, input[4], anim
+    category.progress = progress
+    category.props = category.props or {}
     category.items = category.items or {}
     return category
 end
@@ -416,12 +525,24 @@ openItem = function(categoryId, itemId)
     show('mist_edit_item', item.label, 'mist_edit_category', {
         { title = 'Item, label, prop, price, effect', onSelect = run(function() if itemForm(item) then saveMenu() end end, again) },
         { title = 'Recipe', onSelect = run(function() if recipeForm(item) then saveMenu() end end, again) },
-        { title = 'Prop position', description = item.place and 'Set' or 'Default', onSelect = run(function()
+        { title = 'Preparation / stock props', description = item.prepMode or 'inherit', onSelect = run(function()
+            if itemPreparationForm(item, session.menu.categories[categoryId]) then saveMenu() end
+        end, again) },
+        { title = 'Preview: normal menu position', description = item.place and 'Set' or 'Default', onSelect = run(function()
             local spot = placeProp(item.prop, item.place)
-            if spot then
-                item.place = spot
-                saveMenu()
-            end
+            if spot then item.place = spot saveMenu() end
+        end, again) },
+        { title = 'Preview: NPC serving position', description = item.npcPlace and 'Set' or 'Choose NPC slot', onSelect = run(function()
+            local slotInput = lib.inputDialog('NPC serving position', {
+                { type = 'select', label = 'Position slot', required = true, default = '1', options = {
+                    { value = '1', label = 'Counter position 1' }, { value = '2', label = 'Counter position 2' },
+                    { value = '3', label = 'Counter position 3' }, { value = '4', label = 'Counter position 4' }
+                } }
+            })
+            if not slotInput then return end
+            local base = session.menu.slots[slotInput[1]] or Truck.counterSpot(session.data.seat or Truck.defaultSeat(session.vehicle), tonumber(slotInput[1]))
+            local spot = placeProp(item.prop, item.npcPlace or base)
+            if spot then item.npcPlace = spot item.npcSlot = tonumber(slotInput[1]) saveMenu() end
         end, again) },
         { title = 'Delete item', onSelect = run(function()
             table.remove(session.menu.categories[categoryId].items, itemId)
@@ -442,6 +563,10 @@ openCategory = function(categoryId)
                 category.position = spot
                 saveMenu()
             end
+        end, again) },
+        { title = 'Stock props (up to 2)', description = ('%s configured'):format(#(category.props or {})), onSelect = run(function()
+            local values = propsForm(category.props)
+            if values then category.props = values saveMenu() end
         end, again) },
         { title = 'Add item', onSelect = run(function()
             local item = itemForm({})
