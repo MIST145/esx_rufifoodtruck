@@ -30,7 +30,8 @@ local function place(value)
     if type(value) ~= 'table' then return end
     local x, y, z = number(value.x, -8, 8), number(value.y, -8, 8), number(value.z, -8, 8)
     local h = number(value.h, -360, 360)
-    if x and y and z and h then return { x = x, y = y, z = z, h = h } end
+    local rx, ry, rz = number(value.rx or 0.0, -360, 360), number(value.ry or 0.0, -360, 360), number(value.rz or value.h or 0.0, -360, 360)
+    if x and y and z and h and rx and ry and rz then return { x = x, y = y, z = z, h = h, rx = rx, ry = ry, rz = rz } end
 end
 
 local function cleanProgress(value)
