@@ -153,6 +153,7 @@ function Truck.attachProp(object, vehicle, spot)
 end
 
 function Truck.createVehicleProps(vehicle)
+    if Config.Editor.VehiclePropsEnabled == false then return {} end
     local data = saved(vehicle)
     local created = {}
     if not data or type(data.props) ~= 'table' then return created end
@@ -178,6 +179,14 @@ end
 function Truck.deleteVehicleProps(objects)
     for _, object in ipairs(objects or {}) do
         if object and DoesEntityExist(object) then
+            if NetworkGetEntityIsNetworked(object) then
+                local started = GetGameTimer()
+                NetworkRequestControlOfEntity(object)
+                while not NetworkHasControlOfEntity(object) and GetGameTimer() - started < 750 do
+                    Wait(0)
+                    NetworkRequestControlOfEntity(object)
+                end
+            end
             DetachEntity(object, true, true)
             SetEntityAsMissionEntity(object, true, true)
             DeleteEntity(object)
