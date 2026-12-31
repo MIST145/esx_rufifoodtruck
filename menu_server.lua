@@ -361,7 +361,7 @@ end
 local function cleanProps(value)
     local result = {}
     if type(value) ~= 'table' then return result end
-    for i = 1, math.min(#value, 2) do
+    for i = 1, math.min(#value, Config.Editor.MaxStockProps or 2) do
         local prop = cleanProp(value[i])
         if prop then result[#result + 1] = prop end
     end
