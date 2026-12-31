@@ -8,7 +8,21 @@ local function alive()
     return session and DoesEntityExist(session.vehicle) and not IsEntityDead(cache.ped)
 end
 
+local function closePreviewDoors()
+    if not session or not session.previewDoors then return end
+    if DoesEntityExist(session.vehicle) then
+        for door = 0, 5 do SetVehicleDoorShut(session.vehicle, door, false) end
+    end
+    session.previewDoors = false
+end
+
 local function finish()
+    closePreviewDoors()
+    if session and session.camera then
+        RenderScriptCams(false, true, 250, true, true)
+        DestroyCam(session.camera, false)
+        session.camera = nil
+    end
     session = nil
     Truck.editing = false
     lib.hideTextUI()
@@ -22,32 +36,93 @@ end
 local openMenu
 
 local function nudge(start, apply)
-    local spot = { x = start.x, y = start.y, z = start.z, h = start.h }
+    local spot = { x = start.x, y = start.y, z = start.z, h = start.h or 0.0 }
+    local cameraMode, confirmed = false, false
+    local cameraOffset = { x = 2.5, y = -2.5, z = 1.4 }
+    local cameraHeading = 0.0
+
+    local function targetCoords()
+        return GetOffsetFromEntityInWorldCoords(session.vehicle, spot.x, spot.y, spot.z)
+    end
+
+    local function updateEditorCamera()
+        if not session.camera then return end
+        local target = targetCoords()
+        local angle = math.rad(cameraHeading)
+        local x = cameraOffset.x * math.cos(angle) - cameraOffset.y * math.sin(angle)
+        local y = cameraOffset.x * math.sin(angle) + cameraOffset.y * math.cos(angle)
+        SetCamCoord(session.camera, target.x + x, target.y + y, target.z + cameraOffset.z)
+        PointCamAtCoord(session.camera, target.x, target.y, target.z)
+    end
+
+    local function setCameraMode(enabled)
+        cameraMode = enabled
+        if enabled then
+            session.camera = CreateCam('DEFAULT_SCRIPTED_CAMERA', true)
+            updateEditorCamera()
+            SetCamActive(session.camera, true)
+            RenderScriptCams(true, true, 250, true, true)
+        elseif session.camera then
+            RenderScriptCams(false, true, 250, true, true)
+            DestroyCam(session.camera, false)
+            session.camera = nil
+        end
+        lib.showTextUI(('[%s] Arrows: move  |  PageUp/PageDown: height  |  Q/E: rotate  |  [TAB] %s mode  |  [SPACE] doors  |  [SHIFT] fine  |  [ENTER] confirm  |  [BACKSPACE] cancel'):format(
+            cameraMode and 'CAMERA' or 'TARGET', cameraMode and 'Target' or 'Camera'
+        ))
+    end
+
     apply(spot)
-    lib.showTextUI('[Arrows] Move  \n[PageUp/PageDown] Height  \n[Q/E] Rotate  \n[Shift] Fine  \n[Enter] Confirm  \n[Backspace] Cancel')
-    local confirmed = false
+    lib.showTextUI('[TARGET] Arrows: move  |  PageUp/PageDown: height  |  Q/E: rotate  |  [TAB] Camera mode  |  [SPACE] doors  |  [SHIFT] fine  |  [ENTER] confirm  |  [BACKSPACE] cancel')
+
     while alive() do
         Wait(0)
         for _, control in ipairs({ 21, 22, 23, 30, 31, 38, 44, 75 }) do DisableControlAction(0, control, true) end
+
+        if IsDisabledControlJustPressed(0, 22) then
+            session.previewDoors = not session.previewDoors
+            for door = 0, 5 do
+                if session.previewDoors then
+                    SetVehicleDoorOpen(session.vehicle, door, false, false)
+                else
+                    SetVehicleDoorShut(session.vehicle, door, false)
+                end
+            end
+        end
+
+        if IsControlJustPressed(0, 37) then setCameraMode(not cameraMode) end
+
         local step = IsDisabledControlPressed(0, 21) and 0.002 or 0.01
         local x, y, z, h = 0.0, 0.0, 0.0, 0.0
         if IsControlPressed(0, 174) then x = -step elseif IsControlPressed(0, 175) then x = step end
         if IsControlPressed(0, 172) then y = step elseif IsControlPressed(0, 173) then y = -step end
         if IsControlPressed(0, 10) then z = step elseif IsControlPressed(0, 11) then z = -step end
         if IsDisabledControlPressed(0, 44) then h = step * 100 elseif IsDisabledControlPressed(0, 38) then h = -step * 100 end
-        if x ~= 0.0 or y ~= 0.0 or z ~= 0.0 or h ~= 0.0 then
+
+        if cameraMode then
+            cameraOffset.x = math.max(-12.0, math.min(12.0, cameraOffset.x + x))
+            cameraOffset.y = math.max(-12.0, math.min(12.0, cameraOffset.y + y))
+            cameraOffset.z = math.max(-8.0, math.min(8.0, cameraOffset.z + z))
+            cameraHeading = (cameraHeading + h + 180.0) % 360.0 - 180.0
+            updateEditorCamera()
+        elseif x ~= 0.0 or y ~= 0.0 or z ~= 0.0 or h ~= 0.0 then
             spot.x = math.max(-8.0, math.min(8.0, spot.x + x))
             spot.y = math.max(-8.0, math.min(8.0, spot.y + y))
             spot.z = math.max(-8.0, math.min(8.0, spot.z + z))
             spot.h = (spot.h + h + 180.0) % 360.0 - 180.0
             apply(spot)
         end
-        if IsControlJustPressed(0, 191) then
-            confirmed = true
-            break
-        end
+
+        if IsControlJustPressed(0, 191) then confirmed = true break end
         if IsControlJustPressed(0, 194) then break end
     end
+
+    if session and session.camera then
+        RenderScriptCams(false, true, 250, true, true)
+        DestroyCam(session.camera, false)
+        session.camera = nil
+    end
+    closePreviewDoors()
     lib.hideTextUI()
     if confirmed then return spot end
 end
