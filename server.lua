@@ -58,7 +58,14 @@ lib.callback.register('mist_cook:StartCook', function(src, categoryId, itemId)
     local item = category and category.items[itemId]
     if not item then return false end
     if not hasIngredients(xPlayer, item.recipe) then return false, 'Missing ingredients.' end
-    cooking[src] = { item = item, ready = GetGameTimer() + category.duration - 250 }
+    local progress = item.prepMode == 'custom' and item.progress or category.progress
+    local duration = progress and progress.duration or category.duration
+    cooking[src] = { item = item, ready = GetGameTimer() + duration - 250 }
+    return true
+end)
+
+lib.callback.register('mist_cook:CancelCook', function(src)
+    cooking[src] = nil
     return true
 end)
 
