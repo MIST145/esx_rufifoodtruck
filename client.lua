@@ -4,6 +4,7 @@ local ownPlate
 local selling, transition, cooking = false, false, false
 local truck
 local counterProps, cookToken = {}, nil
+local truckProps = {}
 local job, customer, customerBlip, order, speech
 local cam, camAngle, camZoom, camHeight = nil, 0.0, 10.0, 0.0
 local isAnimated = false
@@ -57,6 +58,16 @@ local function deleteProp(object)
         SetEntityAsMissionEntity(object, true, true)
         DeleteEntity(object)
     end
+end
+
+local function createTruckProps(vehicle)
+    Truck.deleteVehicleProps(truckProps)
+    truckProps = Truck.createVehicleProps(vehicle)
+end
+
+local function deleteTruckProps()
+    Truck.deleteVehicleProps(truckProps)
+    truckProps = {}
 end
 
 local function consume(model, isDrink)
@@ -493,6 +504,7 @@ local function abortSelling()
     stopJob()
     destroyCamera()
     DetachEntity(cache.ped, true, false)
+    deleteTruckProps()
     ClearPedTasks(cache.ped)
     lib.hideTextUI()
     lib.hideContext()
@@ -520,6 +532,7 @@ local function stopSelling()
     DetachEntity(cache.ped, true, false)
     ESX.Game.Teleport(cache.ped, exit)
     SetEntityHeading(cache.ped, GetEntityHeading(vehicle))
+    deleteTruckProps()
     for _, door in ipairs(doors.entry) do
         Wait(1000)
         SetVehicleDoorShut(vehicle, door, false)
@@ -591,6 +604,7 @@ local function startSelling(vehicle)
         transition = false
         return
     end
+    createTruckProps(vehicle)
     Truck.attach(vehicle)
     camAngle = (GetEntityHeading(cache.ped) + 90.0) % 360.0
     selling = true
@@ -872,6 +886,7 @@ AddEventHandler('onResourceStop', function(resource)
     if resource ~= GetCurrentResourceName() then return end
     if selling then abortSelling() else stopJob() destroyCamera() end
     for object in pairs(props) do deleteProp(object) end
+    deleteTruckProps()
     hideParkText()
     if shopBlip then RemoveBlip(shopBlip) end
     exports.ox_target:removeZone(shopZone)
