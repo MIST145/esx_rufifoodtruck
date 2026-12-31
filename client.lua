@@ -302,19 +302,43 @@ local function cook(categoryId, itemId, forCustomer)
 
         local home = Truck.relative(vehicle)
         if category.position then Truck.glide(vehicle, home, category.position, alive) end
+        local completed = false
         if alive() then
-            local anim = category.anim
-            if anim and DoesAnimDictExist(anim.dict) then
-                lib.requestAnimDict(anim.dict, 5000)
-                TaskPlayAnim(cache.ped, anim.dict, anim.clip, 8.0, -8.0, -1, anim.flag, 0.0, false, false, false)
-                Wait(category.duration)
-                RemoveAnimDict(anim.dict)
-                if alive() then ClearPedTasks(cache.ped) end
+            local custom = entry.prepMode == 'custom'
+            local progress = custom and entry.progress or category.progress or {}
+            local anim = custom and entry.anim or category.anim
+            local stock = (entry.prepMode == 'custom' or entry.prepMode == 'stock') and entry.props or category.props
+            local duration = progress.duration or category.duration
+            local animData = anim and {
+                dict = anim.dict, clip = anim.clip, flag = anim.flag or 1
+            } or { scenario = category.scenario }
+            local data = {
+                duration = duration,
+                label = progress.label or ('Preparing %s...'):format(entry.label),
+                useWhileDead = progress.useWhileDead == true,
+                canCancel = progress.canCancel ~= false,
+                disable = progress.disable or { move = false, car = false, combat = true, sprint = false },
+                anim = animData,
+                prop = stock and stock[1] or nil,
+                propTwo = stock and stock[2] or nil
+            }
+            if progress.type == 'circle' then
+                data.position = progress.position or 'bottom'
+                completed = lib.progressCircle(data) == true
             else
-                TaskStartScenarioInPlace(cache.ped, category.scenario, 0, false)
-                Wait(category.duration)
-                if alive() then ClearPedTasksImmediately(cache.ped) end
+                completed = lib.progressBar(data) == true
             end
+            if alive() then ClearPedTasks(cache.ped) end
+        end
+
+        if not completed then
+            lib.callback.await('mist_cook:CancelCook', false)
+            if alive() then
+                if category.position then Truck.glide(vehicle, Truck.relative(vehicle), home, alive) end
+                if alive() then Truck.attach(vehicle) end
+            end
+            if cookToken == token then cooking = false end
+            return
         end
 
         if alive() then
@@ -323,7 +347,8 @@ local function cook(categoryId, itemId, forCustomer)
             if result == 'order' and order then
                 order.ready = detail
                 local slot = menu.slots[tostring(detail)] or Truck.counterSpot(home, detail)
-                spot = { x = slot.x, y = slot.y, z = slot.z + entry.height, h = entry.place and entry.place.h or slot.h }
+                local npcSpot = entry.npcPlace or slot
+                spot = { x = npcSpot.x, y = npcSpot.y, z = npcSpot.z + entry.height, h = npcSpot.h, rx = npcSpot.rx, ry = npcSpot.ry, rz = npcSpot.rz }
             elseif result == 'inventory' then
                 spot = entry.place or Truck.counterSpot(home)
             elseif detail then
