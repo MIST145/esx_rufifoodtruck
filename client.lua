@@ -408,26 +408,33 @@ RegisterNetEvent('mist_cook:PayBill', function(amount)
     })
 end)
 
+local camOrigin
+
 local function destroyCamera()
-    if not cam then return end
+    if not cam then
+        camOrigin = nil
+        return
+    end
     local current = cam
     cam = nil
+    camOrigin = nil
     SetCamActive(current, false)
     RenderScriptCams(false, true, 500, true, true)
     DestroyCam(current, false)
 end
 
 local function updateCamera()
-    local coords = GetEntityCoords(cache.ped)
+    if not cam or not camOrigin then return end
     local angle = math.rad(camAngle)
     local look = math.rad((camAngle - 140.0) % 360.0)
-    SetCamCoord(cam, coords.x + camZoom * math.cos(angle), coords.y + camZoom * math.sin(angle), coords.z + camHeight)
-    PointCamAtCoord(cam, coords.x + camZoom * math.cos(look), coords.y + camZoom * math.sin(look), coords.z + camHeight)
+    SetCamCoord(cam, camOrigin.x + camZoom * math.cos(angle), camOrigin.y + camZoom * math.sin(angle), camOrigin.z + camHeight)
+    PointCamAtCoord(cam, camOrigin.x + camZoom * math.cos(look), camOrigin.y + camZoom * math.sin(look), camOrigin.z + camHeight)
 end
 
 local function createCamera()
     local current = CreateCam('DEFAULT_SCRIPTED_CAMERA', true)
     cam = current
+    camOrigin = GetEntityCoords(cache.ped)
     notify(LoadCamMode)
     CreateThread(function()
         updateCamera()
@@ -439,10 +446,12 @@ local function createCamera()
         lib.showTextUI(CamControlsHelpMessage)
         while cam == current do
             local moved = false
+            DisableControlAction(0, 14, true)
+            DisableControlAction(0, 15, true)
             if IsControlPressed(0, CamLEFT) then camAngle, moved = camAngle - 1, true
             elseif IsControlPressed(0, CamRIGHT) then camAngle, moved = camAngle + 1, true end
-            if IsControlPressed(0, ZoomIN) then camZoom, moved = math.max(1.0, camZoom - 0.1), true
-            elseif IsControlPressed(0, ZoomOUT) then camZoom, moved = math.min(MaxCamZoomDistance, camZoom + 0.1), true end
+            if IsDisabledControlJustPressed(0, 15) then camZoom, moved = math.max(1.0, camZoom - 0.5), true
+            elseif IsDisabledControlJustPressed(0, 14) then camZoom, moved = math.min(MaxCamZoomDistance, camZoom + 0.5), true end
             if IsControlPressed(0, CamDOWN) then camHeight, moved = camHeight - 0.1, true
             elseif IsControlPressed(0, CamUP) then camHeight, moved = math.min(MaxCamHeight, camHeight + 0.1), true end
             camAngle = camAngle % 360.0
