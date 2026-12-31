@@ -456,7 +456,7 @@ local function createCamera()
             elseif IsControlPressed(0, CamUP) then camHeight, moved = math.min(MaxCamHeight, camHeight + 0.1), true end
             camAngle = camAngle % 360.0
             updateCamera()
-            Wait(moved and 10 or 100)
+            Wait(0)
         end
     end)
 end
