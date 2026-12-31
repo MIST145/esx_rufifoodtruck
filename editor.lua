@@ -78,7 +78,7 @@ local function nudge(start, apply)
     end
 
     apply(spot)
-    lib.showTextUI('[TARGET] Arrows: move  |  PageUp/PageDown: height  |  Q/E: rotate  |  [TAB] Camera mode  |  [SPACE] doors  |  [SHIFT] fine  |  [ENTER] confirm  |  [BACKSPACE] cancel')
+    lib.showTextUI('[TARGET] Arrows: move  |  PageUp/PageDown: height  |  Q/E: Z rotate  |  R/F: X rotate  |  Z/C: Y rotate  |  [TAB] Camera mode  |  [SPACE] doors  |  [SHIFT] fine  |  [ENTER] confirm  |  [BACKSPACE] cancel')
 
     while alive() do
         Wait(0)
@@ -104,7 +104,7 @@ local function nudge(start, apply)
         if IsControlPressed(0, 10) then z = step elseif IsControlPressed(0, 11) then z = -step end
         if IsDisabledControlPressed(0, 44) then h = step * 100 elseif IsDisabledControlPressed(0, 38) then h = -step * 100 end
         local rx, ry = 0.0, 0.0
-        if IsControlPressed(0, 45) then rx = 1.0 elseif IsControlPressed(0, 23) then rx = -1.0 end
+        if IsControlPressed(0, 45) then rx = 1.0 elseif IsDisabledControlPressed(0, 23) then rx = -1.0 end
         if IsControlPressed(0, 20) then ry = 1.0 elseif IsControlPressed(0, 26) then ry = -1.0 end
 
         if cameraMode then
