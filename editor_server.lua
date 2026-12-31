@@ -19,7 +19,9 @@ end
 
 local function point(value)
     if type(value) ~= 'table' then return end
-    local x, y, z = number(value.x, 8.0), number(value.y, 8.0), number(value.z, 8.0)
+    local x = number(value.x, 8.0)
+    local y = number(value.y, 8.0)
+    local z = number(value.z, 8.0)
     if x and y and z then return { x = x, y = y, z = z } end
 end
 
@@ -50,49 +52,29 @@ local function sanitize(data)
     end
     if type(data.props) == 'table' then
         clean.props = {}
-        for i = 1, math.min(#data.props, Config.Editor.MaxVehicleProps or 10) do
+        local maximum = Config.Editor.MaxVehicleProps or 10
+        for i = 1, math.min(#data.props, maximum) do
             local entry = data.props[i]
             if type(entry) == 'table' then
-                local model = type(entry.model) == 'string' and entry.model:match('^[%w_%-]+
-end
-
-lib.callback.register('mist_cook:GetPositions', function()
-    return positions
-end)
-
-RegisterNetEvent('mist_cook:SavePosition', function(model, data)
-    local src = source
-    if not allowed(src) or not models[model] then return end
-    local value
-    if data ~= false then
-        value = sanitize(data)
-        if not value then return end
-    end
-    positions[model] = value
-    local ok = SaveResourceFile(resource, 'positions.json', json.encode(positions, { indent = true }), -1)
-    TriggerClientEvent('mist_cook:Positions', -1, positions)
-    TriggerClientEvent('ox_lib:notify', src, {
-        title = 'FoodTruck editor',
-        description = ok and 'Positions saved.' or 'Could not write positions.json.',
-        type = ok and 'success' or 'error'
-    })
-end)
-
-if Config.Editor.Enabled then
-    RegisterCommand(Config.Editor.Command, function(src)
-        if src == 0 or not allowed(src) then return end
-        TriggerClientEvent('mist_cook:OpenEditor', src)
-    end, false)
-end
-) and #entry.model <= 60 and entry.model or nil
-                local offset = point(entry)
-                local heading = number(entry.h or 0.0, 360.0)
-                local rx, ry, rz = number(entry.rx or 0.0, 360.0), number(entry.ry or 0.0, 360.0), number(entry.rz or 0.0, 360.0)
-                if model and offset and heading and rx and ry and rz then
-                    clean.props[#clean.props + 1] = {
-                        model = model, x = offset.x, y = offset.y, z = offset.z,
-                        h = heading, rx = rx, ry = ry, rz = rz
-                    }
+                local model = entry.model
+                if type(model) == 'string' and #model <= 60 and model:match('^[%w_%-]+') == model then
+                    local offset = point(entry)
+                    local headingValue = number(entry.h or 0.0, 360.0)
+                    local rx = number(entry.rx or 0.0, 360.0)
+                    local ry = number(entry.ry or 0.0, 360.0)
+                    local rz = number(entry.rz or entry.h or 0.0, 360.0)
+                    if offset and headingValue and rx and ry and rz then
+                        clean.props[#clean.props + 1] = {
+                            model = model,
+                            x = offset.x,
+                            y = offset.y,
+                            z = offset.z,
+                            h = headingValue,
+                            rx = rx,
+                            ry = ry,
+                            rz = rz
+                        }
+                    end
                 end
             end
         end
@@ -114,7 +96,7 @@ RegisterNetEvent('mist_cook:SavePosition', function(model, data)
     end
     positions[model] = value
     local ok = SaveResourceFile(resource, 'positions.json', json.encode(positions, { indent = true }), -1)
-    TriggerClientEvent('mist_cook:Positions', -1, positions)
+    if ok then TriggerClientEvent('mist_cook:Positions', -1, positions) end
     TriggerClientEvent('ox_lib:notify', src, {
         title = 'FoodTruck editor',
         description = ok and 'Positions saved.' or 'Could not write positions.json.',
