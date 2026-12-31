@@ -1,6 +1,8 @@
 local session
 local clearVehiclePreviews
 local savePositions
+local run
+local show
 
 local function notify(description, kind)
     lib.notify({ title = 'FoodTruck editor', description = description, type = kind or 'inform' })
@@ -329,7 +331,7 @@ local function saveMenu()
     end
 end
 
-local function run(action, after)
+run = function(action, after)
     return function()
         CreateThread(function()
             if alive() then action() end
@@ -342,7 +344,7 @@ local function state(key)
     return session.data[key] and 'Set' or 'Default'
 end
 
-local function show(id, title, parent, options)
+show = function(id, title, parent, options)
     lib.registerContext({ id = id, title = title, menu = parent, onExit = finish, options = options })
     lib.showContext(id)
 end
