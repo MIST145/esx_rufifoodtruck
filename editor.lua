@@ -70,7 +70,7 @@ local function nudge(start, apply)
             DestroyCam(session.camera, false)
             session.camera = nil
         end
-        lib.showTextUI(('[%s] Arrows: move  |  PageUp/PageDown: height  |  Q/E: rotate  |  [TAB] %s mode  |  [SPACE] doors  |  [SHIFT] fine  |  [ENTER] confirm  |  [BACKSPACE] cancel'):format(
+        lib.showTextUI(('[%s] Arrows: move  |  PageUp/PageDown: height  |  Q/E: Z rotate  |  R/F: X rotate  |  Z/C: Y rotate  |  [TAB] %s mode  |  [SPACE] doors  |  [SHIFT] fine  |  [ENTER] confirm  |  [BACKSPACE] cancel'):format(
             cameraMode and 'CAMERA' or 'TARGET', cameraMode and 'Target' or 'Camera'
         ))
     end
@@ -226,7 +226,7 @@ local function openVehicleProps()
     refreshVehiclePreviews()
     local options = {
         { title = 'Add prop', onSelect = run(function()
-            if #session.data.props >= 10 then return notify('Maximum 10 props per model.', 'error') end
+            if #session.data.props >= (Config.Editor.MaxVehicleProps or 10) then return notify(('Maximum %s props per model.'):format(Config.Editor.MaxVehicleProps or 10), 'error') end
             local input = lib.inputDialog('New vehicle prop', {
                 { type = 'input', label = 'Prop model', required = true }
             })
@@ -418,7 +418,7 @@ end
 
 local function propsForm(current)
     local result = copy(current or {})
-    for slot = 1, 2 do
+    for slot = 1, (Config.Editor.MaxStockProps or 2) do
         local value = propForm(result[slot], slot)
         if value == nil then return end
         result[slot] = value or nil
@@ -639,7 +639,7 @@ openMenu = function()
         { title = '"Start selling" point', description = state('sell'), onSelect = run(function() editPoint('sell', 'selling point') end) },
         { title = 'Exit point', description = state('exit'), onSelect = run(function() editPoint('exit', 'exit point') end) },
         { title = 'Doors', description = state('doors'), onSelect = run(editDoors) },
-        { title = 'Vehicle props', description = ('%s configured'):format(#(session.data.props or {})), arrow = true, onSelect = function() openVehicleProps() end },
+        { title = 'Vehicle props', description = ('%s configured'):format(#(session.data.props or {})), arrow = true, disabled = Config.Editor.VehiclePropsEnabled == false, onSelect = function() openVehicleProps() end },
         { title = 'Save positions and doors', onSelect = function()
             TriggerServerEvent('mist_cook:SavePosition', session.model, session.data)
             finish()
