@@ -53,14 +53,12 @@ Config.OptionsHelpText = '[L] Foodtruck menu  \n[C] Camera mode  \n[INSERT] Star
 Config.CamMenuKey = Keys['C']
 Config.NpcJobKey = Keys['INSERT']
 Config.FoodTruckMenuKey = Keys['L']
-CamControlsHelpMessage = '[LEFT/RIGHT] Rotate  \n[TOP/DOWN] Height  \n[NUM8/NUM2] Zoom  \n[C] Close camera'
+CamControlsHelpMessage = '[LEFT/RIGHT] Rotate  \n[TOP/DOWN] Height  \n[Mouse wheel] Zoom  \n[C] Close camera'
 -- CamControlsHelpMessage = '[NUM4/NUM6] Rotate  \n[NUM8/NUM5] Height  \n[NUM+/NUM-] Zoom  \n[C] Close camera'
 CamUP = Keys['TOP']
 CamDOWN = Keys['DOWN']
 CamLEFT = Keys['LEFT']
 CamRIGHT = Keys['RIGHT']
-ZoomIN = Keys['N8']
-ZoomOUT = Keys['N2']
 Foods = {
       {label = "Hotdog", item = 'rhotdog', prop = 'prop_cs_hotdog_01'},
       {label = "Burger", item = 'rburger', prop = 'prop_cs_burger_01'},
