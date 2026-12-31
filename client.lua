@@ -450,8 +450,8 @@ local function createCamera()
             DisableControlAction(0, 15, true)
             if IsControlPressed(0, CamLEFT) then camAngle, moved = camAngle - 1, true
             elseif IsControlPressed(0, CamRIGHT) then camAngle, moved = camAngle + 1, true end
-            if IsDisabledControlJustPressed(0, 15) then camZoom, moved = math.max(1.0, camZoom - 0.5), true
-            elseif IsDisabledControlJustPressed(0, 14) then camZoom, moved = math.min(MaxCamZoomDistance, camZoom + 0.5), true end
+            if IsDisabledControlJustPressed(0, 14) then camZoom, moved = math.max(1.0, camZoom - 0.5), true
+            elseif IsDisabledControlJustPressed(0, 15) then camZoom, moved = math.min(MaxCamZoomDistance, camZoom + 0.5), true end
             if IsControlPressed(0, CamDOWN) then camHeight, moved = camHeight - 0.1, true
             elseif IsControlPressed(0, CamUP) then camHeight, moved = math.min(MaxCamHeight, camHeight + 0.1), true end
             camAngle = camAngle % 360.0
