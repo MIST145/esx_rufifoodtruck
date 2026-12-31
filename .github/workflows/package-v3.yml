@@ -1,0 +1,48 @@
+name: Validate and package FoodTruck V3
+
+on:
+  push:
+    branches:
+      - 'v3/mist_cook'
+  workflow_dispatch:
+
+jobs:
+  validate-package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout resource
+        uses: actions/checkout@v4
+
+      - name: Install Lua 5.4 and zip
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y lua5.4 zip
+
+      - name: Syntax-check every Lua file
+        run: |
+          find . -type f -name '*.lua' -print0 | while IFS= read -r -d '' file; do
+            echo "Checking $file"
+            luac5.4 -p "$file"
+          done
+
+      - name: Verify key feature entry points
+        run: |
+          grep -q "mist_cook:StartCook" server.lua
+          grep -q "mist_cook:FinishCook" server.lua
+          grep -q "mist_cook:SavePosition" editor_server.lua
+          grep -q "mist_cook:SaveMenu" menu_server.lua
+          grep -q "lib.progressBar" client.lua
+          grep -q "lib.progressCircle" client.lua
+          grep -q "Truck.createVehicleProps" client.lua
+
+      - name: Package complete resource
+        run: |
+          zip -qr esx_rufifoodtruck_v3.zip . -x '.git/*' '.github/*'
+
+      - name: Upload resource ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: esx_rufifoodtruck_v3
+          path: esx_rufifoodtruck_v3.zip
+          if-no-files-found: error
+          retention-days: 14
