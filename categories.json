@@ -1,0 +1,208 @@
+{
+    "foodtruck": {
+        "slots": [],
+        "categories": [
+            {
+                "scenario": "PROP_HUMAN_BBQ",
+                "title": "Food",
+                "position": {
+                    "y": -1.54809823036194,
+                    "x": -0.23995042681695,
+                    "h": 80.99990844726563,
+                    "z": 0.65000896453857
+                },
+                "items": [
+                    {
+                        "item": "rhotdog",
+                        "prop": "prop_cs_hotdog_01",
+                        "recipe": {
+                            "rsausage": 1,
+                            "rbread": 1
+                        },
+                        "price": 3,
+                        "height": 0.0,
+                        "label": "Hotdog",
+                        "effect": {
+                            "amount": 0,
+                            "type": "none"
+                        }
+                    },
+                    {
+                        "item": "rburger",
+                        "prop": "prop_cs_burger_01",
+                        "recipe": {
+                            "rmeat": 1,
+                            "rvegetables": 1,
+                            "rbread": 1
+                        },
+                        "price": 5,
+                        "height": 0.0,
+                        "label": "Burger",
+                        "effect": {
+                            "amount": 0,
+                            "type": "none"
+                        }
+                    },
+                    {
+                        "item": "rtaco",
+                        "prop": "prop_taco_02",
+                        "recipe": {
+                            "rmeat": 1,
+                            "rvegetables": 1,
+                            "rbread": 1
+                        },
+                        "price": 4,
+                        "height": 0.0,
+                        "label": "Taco",
+                        "effect": {
+                            "amount": 0,
+                            "type": "none"
+                        }
+                    },
+                    {
+                        "item": "rsandwich",
+                        "prop": "prop_sandwich_01",
+                        "recipe": {
+                            "rvegetables": 1,
+                            "rbread": 1
+                        },
+                        "price": 2,
+                        "height": 0.0,
+                        "label": "Sandwich",
+                        "effect": {
+                            "amount": 0,
+                            "type": "none"
+                        }
+                    },
+                    {
+                        "item": "rchips",
+                        "prop": "v_ret_ml_chips4",
+                        "recipe": {
+                            "rpotato": 1
+                        },
+                        "price": 1,
+                        "height": 0.0,
+                        "label": "Chips",
+                        "effect": {
+                            "amount": 0,
+                            "type": "none"
+                        }
+                    },
+                    {
+                        "item": "rchocolate",
+                        "prop": "prop_choc_ego",
+                        "recipe": {
+                            "rcocoa": 1
+                        },
+                        "price": 1,
+                        "height": 0.0,
+                        "label": "Chocolate",
+                        "effect": {
+                            "amount": 0,
+                            "type": "none"
+                        }
+                    },
+                    {
+                        "item": "rcupcake",
+                        "prop": "ng_proc_food_ornge1a",
+                        "recipe": {
+                            "rcocoa": 1,
+                            "rflour": 1
+                        },
+                        "price": 2,
+                        "height": 0.0,
+                        "label": "Cupcake",
+                        "effect": {
+                            "amount": 0,
+                            "type": "none"
+                        }
+                    }
+                ],
+                "duration": 5000
+            },
+            {
+                "scenario": "PROP_HUMAN_BUM_BIN",
+                "title": "Drinks",
+                "position": {
+                    "y": -0.24809823036193,
+                    "x": -0.18995042681695,
+                    "h": -10.00009155273437,
+                    "z": 0.65000896453857
+                },
+                "items": [
+                    {
+                        "item": "water",
+                        "prop": "ba_prop_club_water_bottle",
+                        "recipe": {
+                            "rwatersupply": 1
+                        },
+                        "price": 1,
+                        "height": 0.0,
+                        "label": "Water",
+                        "effect": {
+                            "amount": 0,
+                            "type": "none"
+                        }
+                    },
+                    {
+                        "item": "rcola",
+                        "prop": "prop_ecola_can",
+                        "recipe": {
+                            "rsyrup": 1
+                        },
+                        "price": 2,
+                        "height": 0.0,
+                        "label": "Cola",
+                        "effect": {
+                            "amount": 0,
+                            "type": "none"
+                        }
+                    },
+                    {
+                        "item": "rcoffe",
+                        "prop": "prop_fib_coffee",
+                        "recipe": {
+                            "rcoffeebeans": 1
+                        },
+                        "price": 2,
+                        "height": 0.0,
+                        "label": "Coffe",
+                        "effect": {
+                            "amount": 0,
+                            "type": "none"
+                        }
+                    },
+                    {
+                        "item": "ricetea",
+                        "prop": "prop_ld_can_01",
+                        "recipe": {
+                            "rtealeaves": 1
+                        },
+                        "price": 2,
+                        "height": 0.0,
+                        "label": "Icetea",
+                        "effect": {
+                            "amount": 0,
+                            "type": "none"
+                        }
+                    },
+                    {
+                        "item": "rbeer",
+                        "prop": "prop_amb_beer_bottle",
+                        "recipe": {
+                            "rhops": 1
+                        },
+                        "price": 3,
+                        "height": 0.0,
+                        "label": "Beer",
+                        "effect": {
+                            "amount": 0,
+                            "type": "none"
+                        }
+                    }
+                ],
+                "duration": 3000
+            }
+        ]
+    }
+}
