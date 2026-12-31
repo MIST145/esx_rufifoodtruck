@@ -18,6 +18,7 @@ end
 
 local function finish()
     closePreviewDoors()
+    clearVehiclePreviews()
     if session and session.camera then
         RenderScriptCams(false, true, 250, true, true)
         DestroyCam(session.camera, false)
@@ -36,7 +37,7 @@ end
 local openMenu
 
 local function nudge(start, apply)
-    local spot = { x = start.x, y = start.y, z = start.z, h = start.h or 0.0 }
+    local spot = { x = start.x, y = start.y, z = start.z, h = start.h or 0.0, rx = start.rx or 0.0, ry = start.ry or 0.0, rz = start.rz or start.h or 0.0 }
     local cameraMode, confirmed = false, false
     local cameraOffset = { x = 2.5, y = -2.5, z = 1.4 }
     local cameraHeading = 0.0
@@ -98,6 +99,9 @@ local function nudge(start, apply)
         if IsControlPressed(0, 172) then y = step elseif IsControlPressed(0, 173) then y = -step end
         if IsControlPressed(0, 10) then z = step elseif IsControlPressed(0, 11) then z = -step end
         if IsDisabledControlPressed(0, 44) then h = step * 100 elseif IsDisabledControlPressed(0, 38) then h = -step * 100 end
+        local rx, ry = 0.0, 0.0
+        if IsControlPressed(0, 45) then rx = 1.0 elseif IsControlPressed(0, 23) then rx = -1.0 end
+        if IsControlPressed(0, 20) then ry = 1.0 elseif IsControlPressed(0, 26) then ry = -1.0 end
 
         if cameraMode then
             cameraOffset.x = math.max(-12.0, math.min(12.0, cameraOffset.x + x))
@@ -110,6 +114,9 @@ local function nudge(start, apply)
             spot.y = math.max(-8.0, math.min(8.0, spot.y + y))
             spot.z = math.max(-8.0, math.min(8.0, spot.z + z))
             spot.h = (spot.h + h + 180.0) % 360.0 - 180.0
+            spot.rx = (spot.rx + rx + 360.0) % 360.0
+            spot.ry = (spot.ry + ry + 360.0) % 360.0
+            spot.rz = spot.h
             apply(spot)
         end
 
@@ -184,6 +191,87 @@ local function editPoint(key, label)
         if IsControlJustPressed(0, 194) then break end
     end
     lib.hideTextUI()
+end
+
+local function clearVehiclePreviews()
+    for _, object in ipairs(session and session.propPreviews or {}) do
+        if DoesEntityExist(object) then DeleteEntity(object) end
+    end
+    if session then session.propPreviews = {} end
+end
+
+local function refreshVehiclePreviews()
+    clearVehiclePreviews()
+    for _, entry in ipairs(session.data.props or {}) do
+        local hash = joaat(entry.model)
+        if IsModelInCdimage(hash) then
+            lib.requestModel(hash, 5000)
+            if HasModelLoaded(hash) then
+                local coords = GetEntityCoords(session.vehicle)
+                local object = CreateObject(hash, coords.x, coords.y, coords.z, false, false, false)
+                SetModelAsNoLongerNeeded(hash)
+                if object and object ~= 0 then
+                    Truck.attachProp(object, session.vehicle, entry)
+                    session.propPreviews[#session.propPreviews + 1] = object
+                end
+            end
+        end
+    end
+end
+
+local function openVehicleProps()
+    session.data.props = session.data.props or {}
+    refreshVehiclePreviews()
+    local options = {
+        { title = 'Add prop', onSelect = run(function()
+            if #session.data.props >= 10 then return notify('Maximum 10 props per model.', 'error') end
+            local input = lib.inputDialog('New vehicle prop', {
+                { type = 'input', label = 'Prop model', required = true }
+            })
+            if not input then return end
+            local spot = placeProp(input[1])
+            if spot then
+                spot.model = input[1]
+                session.data.props[#session.data.props + 1] = spot
+                savePositions()
+            end
+        end, openVehicleProps) }
+    }
+    for index, entry in ipairs(session.data.props) do
+        options[#options + 1] = {
+            title = ('%s (%s)'):format(entry.model, index),
+            description = 'Edit position / rotation',
+            arrow = true,
+            onSelect = run(function()
+                local actions = lib.inputDialog(entry.model, {
+                    { type = 'select', label = 'Action', required = true, options = {
+                        { value = 'edit', label = 'Edit position' },
+                        { value = 'delete', label = 'Delete prop' }
+                    } }
+                })
+                if not actions then return end
+                if actions[1] == 'delete' then
+                    table.remove(session.data.props, index)
+                    savePositions()
+                else
+                    local spot = placeProp(entry.model, entry)
+                    if spot then
+                        spot.model = entry.model
+                        session.data.props[index] = spot
+                        savePositions()
+                    end
+                end
+            end, openVehicleProps)
+        }
+    end
+    options[#options + 1] = { title = 'Back', onSelect = function() clearVehiclePreviews() openMenu() end }
+    show('mist_vehicle_props', 'Vehicle props: ' .. session.model, 'mist_editor', options)
+end
+
+local function savePositions()
+    TriggerServerEvent('mist_cook:SavePosition', session.model, session.data)
+    notify('Vehicle props and positions saved.', 'success')
+    refreshVehiclePreviews()
 end
 
 local function editDoors()
@@ -424,6 +512,7 @@ openMenu = function()
         { title = '"Start selling" point', description = state('sell'), onSelect = run(function() editPoint('sell', 'selling point') end) },
         { title = 'Exit point', description = state('exit'), onSelect = run(function() editPoint('exit', 'exit point') end) },
         { title = 'Doors', description = state('doors'), onSelect = run(editDoors) },
+        { title = 'Vehicle props', description = ('%s configured'):format(#(session.data.props or {})), arrow = true, onSelect = function() openVehicleProps() end },
         { title = 'Save positions and doors', onSelect = function()
             TriggerServerEvent('mist_cook:SavePosition', session.model, session.data)
             finish()
