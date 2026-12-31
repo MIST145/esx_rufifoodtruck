@@ -146,7 +146,43 @@ function Truck.counterSpot(home, slot)
 end
 
 function Truck.attachProp(object, vehicle, spot)
-    AttachEntityToEntity(object, vehicle, 0, spot.x + 0.0, spot.y + 0.0, spot.z + 0.0, 0.0, 0.0, spot.h + 0.0, false, false, false, false, 2, true)
+    AttachEntityToEntity(object, vehicle, 0,
+        spot.x + 0.0, spot.y + 0.0, spot.z + 0.0,
+        spot.rx or 0.0, spot.ry or 0.0, spot.rz or spot.h or 0.0,
+        false, false, false, false, 2, true)
+end
+
+function Truck.createVehicleProps(vehicle)
+    local data = saved(vehicle)
+    local created = {}
+    if not data or type(data.props) ~= 'table' then return created end
+    for _, entry in ipairs(data.props) do
+        local hash = joaat(entry.model)
+        if IsModelInCdimage(hash) then
+            lib.requestModel(hash, 5000)
+            if HasModelLoaded(hash) then
+                local coords = GetEntityCoords(vehicle)
+                local object = CreateObject(hash, coords.x, coords.y, coords.z, true, true, true)
+                SetModelAsNoLongerNeeded(hash)
+                if object and object ~= 0 and DoesEntityExist(object) then
+                    SetEntityAsMissionEntity(object, true, true)
+                    Truck.attachProp(object, vehicle, entry)
+                    created[#created + 1] = object
+                end
+            end
+        end
+    end
+    return created
+end
+
+function Truck.deleteVehicleProps(objects)
+    for _, object in ipairs(objects or {}) do
+        if object and DoesEntityExist(object) then
+            DetachEntity(object, true, true)
+            SetEntityAsMissionEntity(object, true, true)
+            DeleteEntity(object)
+        end
+    end
 end
 
 RegisterNetEvent('mist_cook:Menus', function(menus)
