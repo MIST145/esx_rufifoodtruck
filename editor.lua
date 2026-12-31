@@ -1,4 +1,6 @@
 local session
+local clearVehiclePreviews
+local savePositions
 
 local function notify(description, kind)
     lib.notify({ title = 'FoodTruck editor', description = description, type = kind or 'inform' })
@@ -109,7 +111,7 @@ local function nudge(start, apply)
             cameraOffset.z = math.max(-8.0, math.min(8.0, cameraOffset.z + z))
             cameraHeading = (cameraHeading + h + 180.0) % 360.0 - 180.0
             updateEditorCamera()
-        elseif x ~= 0.0 or y ~= 0.0 or z ~= 0.0 or h ~= 0.0 then
+        elseif x ~= 0.0 or y ~= 0.0 or z ~= 0.0 or h ~= 0.0 or rx ~= 0.0 or ry ~= 0.0 then
             spot.x = math.max(-8.0, math.min(8.0, spot.x + x))
             spot.y = math.max(-8.0, math.min(8.0, spot.y + y))
             spot.z = math.max(-8.0, math.min(8.0, spot.z + z))
@@ -193,7 +195,7 @@ local function editPoint(key, label)
     lib.hideTextUI()
 end
 
-local function clearVehiclePreviews()
+clearVehiclePreviews = function()
     for _, object in ipairs(session and session.propPreviews or {}) do
         if DoesEntityExist(object) then DeleteEntity(object) end
     end
@@ -268,7 +270,7 @@ local function openVehicleProps()
     show('mist_vehicle_props', 'Vehicle props: ' .. session.model, 'mist_editor', options)
 end
 
-local function savePositions()
+savePositions = function()
     TriggerServerEvent('mist_cook:SavePosition', session.model, session.data)
     notify('Vehicle props and positions saved.', 'success')
     refreshVehiclePreviews()
