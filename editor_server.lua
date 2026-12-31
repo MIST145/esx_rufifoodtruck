@@ -50,7 +50,7 @@ local function sanitize(data)
     end
     if type(data.props) == 'table' then
         clean.props = {}
-        for i = 1, math.min(#data.props, 10) do
+        for i = 1, math.min(#data.props, Config.Editor.MaxVehicleProps or 10) do
             local entry = data.props[i]
             if type(entry) == 'table' then
                 local model = type(entry.model) == 'string' and entry.model:match('^[%w_%-]+
