@@ -171,6 +171,9 @@ Config.SellRadius = 2.0
 Config.Editor = {
     Enabled = true,
     Command = 'foodtruckeditor',
+    VehiclePropsEnabled = true,
+    MaxVehicleProps = 10,
+    MaxStockProps = 2,
     Groups = { admin = true, superadmin = true }
 }
 
